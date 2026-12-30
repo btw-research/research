@@ -3,6 +3,10 @@
     "commit": "eab70b2d2fb813be5a76a24634663808652b90ca",
     "archive_sha256": "def20addae7d1d758a6ebfae5040b0f79571074781214c2ad94ce19505830d4d"
   },
+  "capslice": {
+    "commit": "a34b4dbc27d84c873603a773387f319818cd5bcf",
+    "archive_sha256": "cf23354a7c5078efadfdbe14803d9767fa1bef047470e125eb37bb475d245f82"
+  },
   "cellrings": {
     "commit": "7375fbebc08d579470fa2762fbdbc48d297c7b59",
     "archive_sha256": "fef0a2a5f34d48944fd9b5292f9a3ea3c40fa347fc82a32b7179b37625e3b2f9"
@@ -12,12 +16,12 @@
     "archive_sha256": "370288582723b637478131790a69dd0ce5f16d10ac1716fd659434b0069f7810"
   },
   "first-miss": {
-    "commit": "c5e3e2d0497664ac26298fb009a2a577a4043ccc",
-    "archive_sha256": "0559432d24db61c068949d647c08a8d576965a27b4d283f08a7d253c969545d3"
+    "commit": "08337776457bc4d6bca92b4d1975deff4f915b94",
+    "archive_sha256": "b834495549c707b61779ae952d5d69040ecd4fb28666c91a7a0d430893b83e23"
   },
   "iceindex": {
-    "commit": "8005dc3698419028f65469f09b53f985f5102dd0",
-    "archive_sha256": "73c625543ef50b59732fb31458584235e34aa583ae8c8c588299476cd9ed8598"
+    "commit": "cfbc702dd7d6b5bcce97280aaceb1bb422406cbb",
+    "archive_sha256": "ce05db375ca19e726ff0d8d9761f442a0a8f286e1a9102a2a4258d4d6bf4d259"
   },
   "maskstep": {
     "commit": "51a0431a4127b49a1a8e4b72fc1fe65930d4387e",
@@ -28,11 +32,15 @@
     "archive_sha256": "f2b71afc48cbfb1239ae06b0036fe586ad3b639dfaba647fc0ef53d5c3401d6e"
   },
   "spectrum-peaks": {
-    "commit": "91fad4620eb7eaaddf39a0ad1215720633ece674",
-    "archive_sha256": "ae56ae84824d87592e4e625a0307f206b83e8c728980e7c225fc4d1c58e19096"
+    "commit": "af84534488aa81b19de8a917e75f6c6483d696dd",
+    "archive_sha256": "6619451881cfa81bfb02e9e8f46798d36609f0d1a1d2398409668e32c235b53f"
   },
   "subset-lists": {
-    "commit": "054629c87e091209ab64aca2fc4d48cfef8098a3",
-    "archive_sha256": "ffbad4f3f9be7afa46fd1c597ec028cfc9cdb4311dec2c44f1897963b9bfaa87"
+    "commit": "805b1ee7e723db7edcad7b08283dfcf406ceb4a3",
+    "archive_sha256": "23d54e4369274b88c3045cda9c4c207d7c2dc792125875f743d6e78b3f5e8807"
+  },
+  "sumset-thresholds": {
+    "commit": "7d1e845d9fe778f66d40a808c20ba3b82fcde1c0",
+    "archive_sha256": "a4c24fb61e90d77fdedefdd92f24f1f5a5bd7adf9c44c8301ecbe1fdea49e431"
   }
 }

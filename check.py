@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -42,6 +43,23 @@ class Catalogue(unittest.TestCase):
         row = dict(self.rows[0], id="the")
         self.assertEqual(find.search([row], "THE")[0]["id"], "the")
 
+    def test_measurement_spelling(self):
+        for query in ("2.85 Å", "2.85Å", "2.85 A\u030a", "2.85 ångström", "2.85 angstroms"):
+            with self.subTest(query=query):
+                self.assertEqual(set(find.words(query)), {"2.85", "angstrom"})
+                self.assertEqual(find.search(self.rows, query)[0]["id"], "false-periodic-rings")
+
+    def test_measurements_and_commands(self):
+        for mark in (" ", "-", "‑", "–", "_", ""):
+            with self.subTest(separator=mark):
+                self.assertEqual(find.search(self.rows, f"64{mark}bit accumulator"), [])
+                self.assertEqual(find.search(self.rows, f"2.85{mark}nm bond cutoff"), [])
+                self.assertEqual(find.search(self.rows, f"16{mark}bit accumulator")[0]["id"],
+                                 "signed-lane-bound")
+        for query, name in [("python read_trace", "count-buffer-lookups"),
+                            ("python flags", "configurable-sample-bit")]:
+            self.assertIn(name, [r["id"] for r in find.search(self.rows, query)])
+
     def test_download_example(self):
         text = (find.BASE / "README.md").read_text(encoding="utf-8")
         prefix = "https://codeload.github.com/btw-research/subset-lists/tar.gz/"
@@ -61,11 +79,16 @@ class Catalogue(unittest.TestCase):
     def test_component_search_and_confidence(self):
         for query, repo in [("SpectrumPeaks Packets", "spectrum-peaks"),
                             ("python recover", "subset-lists"),
+                            ("qlinearmatmul", "roundaudit"),
+                            ("without replacement", "capslice"),
+                            ("16-bit accumulator", "roundaudit"),
                             ("Go bucketbracket", "bucketbracket"),
                             ("pairwise clearance", "dotrow")]:
             with self.subTest(query=query):
                 self.assertEqual(find.search(self.rows, query)[0]["repo"], repo)
         for query in ("wedding photo rings", "wedding ring size", "audio clipping", "silicon",
+                      "QLinearMatMul GPU latency cost", "QLinearMatMul-GPU-latency-cost",
+                      "QLinearMatMul 延迟", "64-bit accumulator", "2.85 nm bond cutoff",
                       "keyboard navigation and color contrast", "footbridge load certification"):
             with self.subTest(query=query):
                 self.assertEqual(find.search(self.rows, query), [])
@@ -109,6 +132,14 @@ class Catalogue(unittest.TestCase):
         del releases[slug]
         self.assertRaises(ValueError, find.validate, rows, releases)
 
+    def test_export_encoding(self):
+        env = dict(os.environ, PYTHONIOENCODING="cp1252")
+        cmd = [sys.executable, "-BS", str(find.BASE / "find.py")]
+        data = subprocess.check_output([*cmd, "--json"], env=env).decode("utf-8")
+        self.assertEqual(json.loads(data), self.rows)
+        text = subprocess.check_output([*cmd, "--id", "noisy-counter-rows"], env=env)
+        self.assertIn("→", text.decode("utf-8"))
+
     def test_cli(self):
         def cli(*args, status=0):
             result = subprocess.run([sys.executable, "-BS", str(find.BASE / "find.py"), *args],
@@ -123,7 +154,9 @@ class Catalogue(unittest.TestCase):
             self.assertEqual(json.loads(cli("--json", "--id", "unknown", status=1)), [])
             self.assertEqual(cli("--id", "unknown", "--list", status=2), "")
             self.assertIn("noisy-counter-rows", cli("noisy subset sums").splitlines()[2])
-            self.assertIn("157", cli("--id", "noisy-counter-rows"))
+            detail = cli("--id", "noisy-counter-rows")
+            self.assertIn("157", detail)
+            self.assertIn("separate checkout of subset-lists", detail)
 
     def test_heading_anchors_skip_examples(self):
         for text in ("```md\n## Example\n```", "~~~~\n## Example\n~~~~",

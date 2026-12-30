@@ -1,5 +1,54 @@
 [
   {
+    "id": "group-total-bound",
+    "repo": "subset-lists",
+    "question": "Before I have any readings, can the number of group totals alone guarantee a finite list of integer allocations?",
+    "claim": "For 12 counters and 3,000 reports listing up to three possible sums, requiring 2,999 hits gives a bound of 534,114 rows. Requiring 2,047 hits allows some instances with infinitely many rows.",
+    "keywords": [
+      "output size",
+      "solution count",
+      "missing counters",
+      "subset sum bound",
+      "integer allocation",
+      "combinatorics",
+      "finite bound",
+      "upper bound",
+      "list size",
+      "group totals",
+      "count solutions",
+      "unrestricted integers",
+      "Lean 4"
+    ],
+    "assumptions": "Count distinct nonempty groups reporting on one fixed row of signed integer counters. Each report carries a finite list of possible sums. A hit means the sum is in that list.",
+    "disqualifier": "With three counters, the groups a, b and a+b leave c free. The three distinct pair readings can instead determine one row. The counts alone cannot separate these designs.",
+    "command": "python3 -BS -c 'from lists import max_rows; print(max_rows(12,3000,2999,3),max_rows(12,3000,2047,3))'",
+    "expected": "With Python 3.11+, expect 534114 None. None means these counts permit an infinite example.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#bound-the-search-before-collecting-values",
+        "detail": "What the counts can rule out."
+      },
+      {
+        "path": "src/subset_lists/lists.py",
+        "detail": "Calculator using exact integer arithmetic."
+      },
+      {
+        "path": "ShortLists/Count.lean",
+        "detail": "Formal finite counting inequality."
+      },
+      {
+        "path": "paper/lists.pdf",
+        "detail": "Passage to unrestricted integers and a matching exponent."
+      }
+    ],
+    "limits": "This bounds the number of compatible outputs. It can be loose and does not bound runtime or prove a particular set of reports ambiguous.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and Lean proofs. CC BY 4.0 for original exposition and measurement tables.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak directed the work. OpenAI Codex agents assisted with mathematics, formalization, software, research and writing.",
+    "corrections": [],
+    "next_question": "Could two different arrangements of the same number of reports change which individual counters are determined?"
+  },
+  {
     "id": "unsigned-weight-control",
     "repo": "roundaudit",
     "question": "Can I change an ONNX model’s weight encoding without changing its centered values?",
@@ -51,6 +100,93 @@
     "next_question": "Does the same input still change the output if only the exposed nodes are recoded?"
   },
   {
+    "id": "minimum-stock-plans",
+    "question": "Can I combine the lowest stock of each type from different plans for making every total?",
+    "claim": "For two sets of integer choices, one copy of each or two of the first both suffice. Taking the lowest individual counts gives one of the first and none of the second, missing 2.",
+    "keywords": [
+      "minimum supply plans",
+      "incomparable inventories",
+      "Pareto frontier",
+      "restocking",
+      "mixed sumsets",
+      "componentwise minima",
+      "positive stock"
+    ],
+    "assumptions": "Slots independently choose one of 0, 1, 3, 4 or, for the second type, 0, 1, 2, 4. Supplies may be zero unless a positive starting count is required.",
+    "disqualifier": "A stable plan must dominate at least one complete minimal row. Checking just the individual minima can admit a failing inventory.",
+    "command": "python3 -BS src/sumset_thresholds.py 0,1,3,4 0,1,2,4",
+    "expected": "With Python 3.10+ the minimal inventories are [1, 1] and [2, 0].",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#compare-minimum-stock-plans",
+        "detail": "Choose a whole minimal row."
+      },
+      {
+        "path": "tests/test_thresholds.py",
+        "detail": "Check the two minima and the positive variant."
+      },
+      {
+        "path": "paper/thresholds.tex",
+        "detail": "Finite bounds on the search."
+      }
+    ],
+    "limits": "The search can cost exponential time. Prices and inventory constraints beyond the counts require a separate decision.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs in Lean. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with assistance from OpenAI Codex. Builds on the eventual shape theorem of Han, Kirfel and Nathanson.",
+    "next_question": "Which complete row costs less at the current prices?",
+    "repo": "sumset-thresholds",
+    "corrections": []
+  },
+  {
+    "id": "small-pulse-fixtures",
+    "repo": "spectrum-peaks",
+    "question": "Can I make equal-magnitude FFT test pulses at different widths using only four-bit samples?",
+    "claim": "For every integer width from three onward there is a pair with equal aperiodic autocorrelations, disjoint positive amplitudes and disjoint adjacent products, all values at most nine. At width five even the first two conditions cannot both hold with positive integers up to eight.",
+    "keywords": [
+      "bounded amplitude pulses",
+      "four bits",
+      "synthesize inputs",
+      "finite alphabet",
+      "aperiodic autocorrelation",
+      "width five",
+      "test fixtures",
+      "disjoint positive samples",
+      "overload threshold",
+      "quantized input",
+      "adaptive classification",
+      "padded signal"
+    ],
+    "assumptions": "Use exact positive integer pulses with zero background, a longer buffer and all frequency bins. The four-bit limit concerns the input amplitudes only.",
+    "disqualifier": "With one shared positive value a single exact read can score just 11 of 16 on the included control, below the 12 predicted with separation.",
+    "command": "python3 -BS src/padding.py",
+    "expected": "With Python 3.11+, look for 0 disjoint unordered pairs at cap 8, 6 at cap 9, then 148 configurations and 533 budgets.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#design-small-test-pulses",
+        "detail": "Generate alternate widths with bounded_pair."
+      },
+      {
+        "path": "docs/padding.md#how-small-can-the-test-data-be",
+        "detail": "What the cap means."
+      },
+      {
+        "path": "SpectrumPeaks/Sharp.lean",
+        "detail": "Universal bound and matching obstruction."
+      },
+      {
+        "path": "evidence/suite.txt",
+        "detail": "Recorded integer checks."
+      }
+    ],
+    "limits": "The search counts reversed strings separately. Small samples do not imply that intermediate products or the FFT fit in four bits.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations, figures, paper and measurement tables.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak directed the work. OpenAI Codex agents contributed to the mathematics, proofs, experiments, software and writing.",
+    "corrections": [],
+    "next_question": "Would a detector retain the same guarantee after quantizing its spectral measurements?"
+  },
+  {
     "id": "reuse-cell-repeat",
     "repo": "cellrings",
     "question": "Can I reuse the same periodic repeat when I raise the maximum ring length?",
@@ -90,6 +226,185 @@
     "credit": "Nick Oak with OpenAI Codex assistance. Silicon data by Louise A. M. Rosset, David A. Drabold and Volker L. Deringer, doi:10.5281/zenodo.14203730.",
     "corrections": [],
     "next_question": "At which higher cutoff does a particular repeat first identify two reachable copies of the same atom?"
+  },
+  {
+    "id": "ice-rank-range",
+    "question": "Can a 64-bit seed reach every proton arrangement in a 128-water cell on the first draw?",
+    "claim": "There are 389,065,475,394,799,574,428,002 labelled arrangements. Even one different result per 64-bit seed reaches less than 0.005% of them on the first draw. An integer rank can name each one.",
+    "keywords": [
+      "random seed coverage",
+      "Monte Carlo sampling",
+      "128 water molecules",
+      "proton arrangement rank",
+      "seed space"
+    ],
+    "assumptions": "Fix the 2 × 2 × 2 replication of the bundled ice Ih graph. Each seed deterministically chooses one first draw. Use no other entropy.",
+    "disqualifier": "The bound concerns the first draw. It does not count every later draw in each stream.",
+    "command": "python -c 'from iceindex import population; n=sum(population(2).values()); print(n,n.bit_length(),(1<<64)*20000<n)'",
+    "expected": "With the package installed, 389065475394799574428002 79 True. This sums the shipped table.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#cover-the-full-rank-range",
+        "detail": "Selecting and storing a rank."
+      },
+      {
+        "path": "src/iceindex/data/population2.csv",
+        "detail": "All sector counts."
+      },
+      {
+        "path": "tests/test_extreme.py",
+        "detail": "Check each arrangement in a 256-state slice."
+      },
+      {
+        "path": "src/sectors.cpp",
+        "detail": "Generate counts by sector."
+      }
+    ],
+    "limits": "Rebuilding the table costs more than reading it. The tests exhaust a boundary slice, not every large-box arrangement.",
+    "terms": "PolyForm Noncommercial 1.0.0 for original software. CC BY 4.0 for original writing. The project credits separate upstream components.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance. GenIce by Masakazu Matsumoto. Morrison and colleagues reported the small-box counts in 1997.",
+    "next_question": "How many distinct states appear in the first million draws of a particular sampler?",
+    "repo": "iceindex",
+    "corrections": []
+  },
+  {
+    "id": "configurable-sample-bit",
+    "repo": "spectrum-peaks",
+    "question": "Can a sensor that returns only one bit per sample match exact readings when I cannot afford five probes?",
+    "claim": "With four reads, a flag fixed to 3, 4 or 7 can guarantee 17/18 success on every input. If firmware can choose the flag once per run, it can match the exact reader at 33/34. Choose a random fallback first and flag the opposite pulse.",
+    "keywords": [
+      "programmable comparator",
+      "one bit",
+      "sensor design",
+      "firmware",
+      "sampled pulse",
+      "FFT overload",
+      "membership test",
+      "binary detector",
+      "randomized worst case",
+      "query budget",
+      "one bit sensor",
+      "boolean classifier",
+      "set membership",
+      "lower peak",
+      "low amplitude",
+      "programmable trigger"
+    ],
+    "assumptions": "Use the two 17-slot circular signals at every shift, a rectangular unpadded transform, uniform starting site and fresh randomness per decision. The fixed flag gives zero for every low pulse. The configurable flag can be set before reading to test either {3, 4, 7} or {2, 5, 6}.",
+    "disqualifier": "The fixed-grid score 33/34 counts successes with equal weight. Its one failed input still fails on every repeat with that grid and fallback.",
+    "command": "python3 -BS experiments/flags.py",
+    "expected": "In the four-read row look for the fixed-grid score 33/34, then 17/18 and 33/34 as worst-case probabilities. The last line reports 72 length-budget pairs.",
+    "evidence": [
+      {
+        "path": "evidence/README.md#choose-the-bit-before-you-read",
+        "detail": "All-zero branch and the balanced fallback probability."
+      },
+      {
+        "path": "experiments/flags.py",
+        "detail": "Test both bit rules at every grid offset."
+      },
+      {
+        "path": "evidence/flags.txt",
+        "detail": "Offset-zero score and two randomized guarantees."
+      },
+      {
+        "path": "APPLICATIONS.md#choose-extra-sample-reads",
+        "detail": "Choose a fixed or programmable flag before sampling."
+      }
+    ],
+    "limits": "The fixed-bit comparison is a counting argument outside Lean. Arbitrary signals, noise and a sensor that always tests against one threshold require separate checks.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations, figures, paper and measurement tables.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak directed the work. OpenAI Codex agents contributed to the mathematics, proofs, experiments, software and writing.",
+    "corrections": [],
+    "next_question": "Can a hard-wired threshold report identify every overload within this same read budget?"
+  },
+  {
+    "id": "hidden-crossings",
+    "repo": "spectrum-peaks",
+    "question": "Can a signal generator keep every Fourier magnitude yet introduce rare threshold crossings?",
+    "claim": "Two explicit signals have identical Fourier magnitudes at every frequency. The first has maximum five. The second exceeds five at exactly twelve of 537,829,447 positions.",
+    "keywords": [
+      "Fourier transform",
+      "phase loss",
+      "long periodic sequence",
+      "peak validation",
+      "generator regression",
+      "signal histograms",
+      "cyclic signal",
+      "exact spectrum",
+      "range limit",
+      "frequency order",
+      "spectral energy",
+      "nonnegative integer signal"
+    ],
+    "assumptions": "Use the specific digit formulas in the paper with their stated length, integer samples and full discrete Fourier transform. Positions fall into 10,752 classes on which each sample is constant.",
+    "disqualifier": "A third signal shares the list of frequency orders but differs in energy. Even a match of aggregate energies alone would leave the individual bins unchecked.",
+    "command": "python3 -BS experiments/spectrum.py --compare",
+    "expected": "With Python 3.11+, expect 10,752 cells, 48 order energies, twelve peak positions and agreement with the directed-cycle generator on representatives.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#check-a-signal-generator",
+        "detail": "Scope of the regression."
+      },
+      {
+        "path": "evidence/cycles.txt",
+        "detail": "Exact value counts and peak positions."
+      },
+      {
+        "path": "SpectrumPeaks/Phase.lean",
+        "detail": "Equality of magnitudes at individual frequencies."
+      },
+      {
+        "path": "paper/main.pdf",
+        "detail": "How to construct the signals on pages 10 and 11."
+      }
+    ],
+    "limits": "Representative checks use the special structure of these formulas. The short pulse reader and its budget do not apply.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations, figures, paper and measurement tables.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak directed the work. OpenAI Codex agents contributed to the mathematics, proofs, experiments, software and writing.",
+    "corrections": [],
+    "next_question": "Can the generator you need to check vary inside one of these groups of indices?"
+  },
+  {
+    "id": "affine-frame-log",
+    "question": "Can a single straight line rounded down explain my video frame IDs?",
+    "claim": "The list 0,2,3,4,6,8,9 fits nearest-even but cannot come from a single line rounded down. Replacing 4 with 5 allows both models.",
+    "keywords": [
+      "floor rule",
+      "affine rounding",
+      "frame list",
+      "log of selected frames",
+      "straight line slope",
+      "nearest even"
+    ],
+    "assumptions": "Supply ordered integer IDs. Use one real slope and intercept for all slots and a single rounding rule. Each rule can use a different line.",
+    "disqualifier": "If both rules fit, the IDs alone cannot tell which the sampler used.",
+    "command": "python3 -BS -c 'from src.grid import fits; print([(fits(x,even=False),fits(x,even=True)) for x in ([0,2,3,4,6,8,9],[0,2,3,5,6,8,9])])'",
+    "expected": "Python 3.11+ prints [(False, True), (True, True)]. Each pair gives feasibility for floor then nearest-even.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#can-one-rounding-rule-explain-my-log",
+        "detail": "Use three slots to exclude a floor rule."
+      },
+      {
+        "path": "src/grid.py",
+        "detail": "Intersect admissible slopes for each pair of outputs."
+      },
+      {
+        "path": "tests/check_grid.py",
+        "detail": "Independent test of rational slope intervals."
+      }
+    ],
+    "limits": "A fit does not check whether the IDs are in range for a particular source, or identify its sampling implementation.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and Lean. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with OpenAI Codex assistance in mathematics, formalization, implementation and writing.",
+    "next_question": "Which observed slot would rule out the largest number of remaining explanations?",
+    "repo": "first-miss",
+    "corrections": []
   },
   {
     "id": "int8-permutation",
@@ -221,6 +536,100 @@
     "corrections": []
   },
   {
+    "id": "mixture-rounding",
+    "question": "Can floating-point increments remove enough recipes to change a mixture design?",
+    "claim": "The specified loops keep 97 of 105 mixtures. A feasible 12-run design on the full grid beats an upper bound for all 12-run designs on that restricted grid by over 14.65% in D-score.",
+    "keywords": [
+      "mixture design",
+      "floating point rounding",
+      "missing candidates",
+      "integer grid",
+      "seven term regression",
+      "D optimal design",
+      "determinant bound",
+      "five percentage points"
+    ],
+    "assumptions": "Use the specified model, step, operation order and inclusive limits. Round each operation to binary64 with ties to even.",
+    "disqualifier": "The separate published example also reports 97 candidates. That count cannot identify its grid. No claim about an actual vendor run follows.",
+    "command": "python3 -BS -c 'from experiments.mixtures import GRID,SMALL,verify,binary64_grid; r=verify(); print(len(GRID), len(SMALL), binary64_grid()==SMALL, r[\"with_replicates\"][\"D_ratio_proved_greater_than\"])'",
+    "expected": "Python 3.10+ with binary64 prints 105 97 True 2293/2000. This checks a lower bound on a design score ratio.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#check-a-mixture-design",
+        "detail": "Check the proposed candidates before optimizing."
+      },
+      {
+        "path": "evidence/README.md",
+        "detail": "Arithmetic, determinant inequality and prior work."
+      },
+      {
+        "path": "evidence/mixtures.json",
+        "detail": "All missing recipes and the two designs."
+      },
+      {
+        "path": "formal/MixtureRounding.lean",
+        "detail": "Apply the proved bound to the rounded loops."
+      },
+      {
+        "path": "experiments/mixtures.py",
+        "detail": "Verify the witness and every candidate length."
+      }
+    ],
+    "limits": "These two designs are feasible. Optimality, response accuracy and generalization to other models remain open.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with OpenAI Codex assistance. Model and bounds on ingredient proportions from Dan Obermiller’s 2024 SAS Communities example.",
+    "next_question": "Does a changed ingredient limit preserve the same candidate set after rounding?",
+    "repo": "capslice",
+    "corrections": []
+  },
+  {
+    "id": "sample-flag-test",
+    "repo": "spectrum-peaks",
+    "question": "Can one bit per sampled position detect the peak of a shifted pulse when ordinary threshold flags miss it?",
+    "claim": "A sample equal to three identifies the pulse that peaks at seven. At five fixed sites a test for 3, 4 or 7 detects all 17 overloads with no false alarms. Testing only for values above six misses twelve.",
+    "keywords": [
+      "one bit",
+      "overload flag",
+      "sensor threshold",
+      "recorder",
+      "sample reads",
+      "power spectrum",
+      "alarm level",
+      "sampling grid",
+      "adaptive queries",
+      "measurements",
+      "binary decision",
+      "circular classifier",
+      "peak detector",
+      "known pulses"
+    ],
+    "assumptions": "Each input is one of the two known four-sample pulses, extended with thirteen zeros and rotated in 17 slots. Test the same five sites 0, 13, 9, 5, 1 with exact sample comparisons and a low fallback.",
+    "disqualifier": "The rule depends on disjoint positive values. It can fail on a signal from another family even at the same peak.",
+    "command": "python3 -BS -c 'from packets import instances; a=[tuple(x[j] for j in (0,13,9,5,1)) for _,x in instances(17)]; print([(sum(any(v in bits for v in row) for row in a[:17]),sum(any(v in bits for v in row) for row in a[17:])) for bits in ({7},{3,4,7})])'",
+    "expected": "With Python 3.11+, expect [(0, 5), (0, 17)]. The pairs count false alarms and detected overloads.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#choose-extra-sample-reads",
+        "detail": "Choose a bit test for the known family."
+      },
+      {
+        "path": "experiments/periodogram.py",
+        "detail": "Compare the membership test against exact reads for all shifts."
+      },
+      {
+        "path": "evidence/numerical.txt",
+        "detail": "Exact reads versus threshold decisions on the same sites."
+      }
+    ],
+    "limits": "The test assumes a promise about the pulse. A whole-buffer threshold flag during capture is simpler if the threshold is already known.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations, figures, paper and measurement tables.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak directed the work. OpenAI Codex agents contributed to the mathematics, proofs, experiments, software and writing.",
+    "corrections": [],
+    "next_question": "Does the same membership test survive a change in the set of allowed pulses?"
+  },
+  {
     "id": "labels-after-resize",
     "question": "Can the number of surviving objects stay constant while a mask resize drops one label and adds another?",
     "claim": "Both sampling rules leave three nonempty masks. Changing the rule loses label 101 and gains 102. Label 103 has the same area but its only pixel moves.",
@@ -276,6 +685,267 @@
     "next_question": "Which objects flip status when an image pipeline changes both crop origin and sampling rule?",
     "repo": "maskstep",
     "corrections": []
+  },
+  {
+    "id": "third-delivery",
+    "question": "Can the rule for reachable amounts break after every one-item and two-item restock passed?",
+    "claim": "With one slot offering 0 or 3 and another offering 0, 3, 5 or 8, all the tests through two additions pass. A third new slot of the first type breaks the rule at 10.",
+    "keywords": [
+      "restock testing",
+      "future deliveries",
+      "inventory stability",
+      "later counterexample",
+      "reachable amounts",
+      "how far ahead",
+      "delayed failure",
+      "finite sumsets",
+      "earliest failure",
+      "stock changes"
+    ],
+    "assumptions": "Each added item contributes one allowed value independently. Only counts change. The starting inventory has one slot of each type.",
+    "disqualifier": "At stocks (4,1), the formula allows 10. All other slots give multiples of 3, but the single slot of the second type has no value congruent to 1 modulo 3.",
+    "command": "python3 -BS src/sumset_thresholds.py 0,3 0,3,5,8 --check 1,1",
+    "expected": "With Python 3.10+, the JSON reports stable false, counterexample stocks [4, 1] and missing total 10.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#look-beyond-the-next-delivery",
+        "detail": "Decide whether to rely on a short look ahead."
+      },
+      {
+        "path": "tests/test_thresholds.py",
+        "detail": "List the sums for every way to add up to three slots."
+      },
+      {
+        "path": "experiments/restocks.py",
+        "detail": "Check the number of additions needed independently of the solver."
+      },
+      {
+        "path": "evidence/restocks.txt",
+        "detail": "One of 388 temporary fits with every type present required three additions."
+      }
+    ],
+    "limits": "The solver can return any witness. Checking three deliveries is no general stability test. The observed delay distribution covers the specified small families.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs in Lean. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with assistance from OpenAI Codex. Builds on the eventual shape theorem of Han, Kirfel and Nathanson.",
+    "next_question": "Which types can cause a failure if only one type can grow?",
+    "repo": "sumset-thresholds",
+    "corrections": []
+  },
+  {
+    "id": "greedy-report-refusal",
+    "repo": "subset-lists",
+    "question": "Did my counter readings contradict each other, or did the greedy solver give up?",
+    "claim": "The greedy method declined 78 of 448 synthetic three-counter cases. The all-zero row satisfies every report in all 448 cases. All 370 completed answers matched direct enumeration without duplicates.",
+    "keywords": [
+      "inconclusive search",
+      "failed greedy search",
+      "independent reports",
+      "disjoint bases",
+      "refusal",
+      "empty list",
+      "integer counter reconciliation",
+      "ValueError",
+      "consistent readings",
+      "inconsistent reports",
+      "equations",
+      "exhaustive enumeration"
+    ],
+    "assumptions": "Omit one of seven possible nonempty groups of three counters. Give each of the other six reports either [0] or [0, 1]. Allow one report to be wrong. Try every mask omission and list assignment.",
+    "disqualifier": "The three pair totals 3, 2 and 2 with no allowed miss give an empty completed answer. Their sum is odd. A failed basis selection does not support that conclusion.",
+    "command": "python3 -BS experiments/three_counters.py",
+    "expected": "With Python 3.11+, the total line gives 370 completed, 78 declined and 448 cases. The final lines include a declined case and a valid split.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#investigate-a-refusal",
+        "detail": "When to leave the answer open."
+      },
+      {
+        "path": "evidence/designs.txt",
+        "detail": "Counts by omitted group."
+      },
+      {
+        "path": "experiments/three_counters.py",
+        "detail": "Check all 27 possible triples and the independent splits."
+      }
+    ],
+    "limits": "The small direct control relies on the specific reports and lists. The measured refusal fraction need not transfer to other counters.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and Lean proofs. CC BY 4.0 for original exposition and measurement tables.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak directed the work. OpenAI Codex agents assisted with mathematics, formalization, software, research and writing.",
+    "corrections": [],
+    "next_question": "Does adding a different independent group of readings make the solver finish on your table?"
+  },
+  {
+    "id": "read-video-pixels",
+    "question": "How can I check which source frames reached a video processor’s packed output?",
+    "claim": "On the 67-frame synthetic clip, the Qwen3-VL processor returned RGB (255, 61, 0) at slot 55. This decodes to ID 61 and matches the metadata on both tested CPU versions.",
+    "keywords": [
+      "source frame ID",
+      "video processor metadata",
+      "packed pixels",
+      "Qwen3-VL audit",
+      "synthetic clip",
+      "temporal padding"
+    ],
+    "assumptions": "Use the pinned CPU environments with resizing disabled, the specified color code, 61 logical outputs and a final repeated padding slot. Unpack one sample per logical frame.",
+    "disqualifier": "Blending or different normalization requires a separate decoder check. This does not measure model output accuracy.",
+    "command": "python3 -B experiments/grid.py --qwen",
+    "expected": "In a pinned environment with Transformers 5.5.0 or 5.27.1, look for Slot 55 decoded RGB (255, 61, 0) -> ID 61, metadata 61.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#read-the-selected-frames",
+        "detail": "Decide when decoding validates a trace."
+      },
+      {
+        "path": "evidence/grid-linux.txt",
+        "detail": "Recorded CPU checks on both versions."
+      },
+      {
+        "path": "src/video_processors.py",
+        "detail": "Pack and decode IDs from synthetic colors."
+      }
+    ],
+    "limits": "One generated clip goes through pixel processing. The 8,256-grid sweep checks index generation only.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and Lean. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with OpenAI Codex assistance in mathematics, formalization, implementation and writing.",
+    "next_question": "Do different temporal patch sizes or resizing rules change which IDs can be recovered?",
+    "repo": "first-miss",
+    "corrections": []
+  },
+  {
+    "id": "fixed-total-allocations",
+    "question": "How can I give every feasible blend a stable ID without listing all the recipes?",
+    "claim": "There are 105 blends. Four spoonfuls each of A and B and twelve of C give allocation 30 in zero-based lexicographic order.",
+    "keywords": [
+      "bounded integer allocations",
+      "fixed-sum recipes",
+      "sample without replacement",
+      "exclude IDs",
+      "fixed total",
+      "rank and unrank",
+      "ingredient levels",
+      "compositions",
+      "discrete grid",
+      "weighted sum",
+      "active components",
+      "integer vectors"
+    ],
+    "assumptions": "Use 20 equal spoonfuls in all. Allow integers 1–15 for A, 2–16 for B and 3–12 for C. Keep dimensions and order fixed.",
+    "disqualifier": "Changing ingredient order changes the lexicographic ordering. The same ID can denote a different allocation.",
+    "command": "python -c 'from capslice import Grid; g=Grid([range(1,16),range(2,17),range(3,13)],total=20); print(g.size,g.rank((4,4,12)),g.unrank(30))'",
+    "expected": "After installing the package, expect 105 30 (4, 4, 12).",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#skip-recipes-already-tried",
+        "detail": "Decide which blend to exclude from a sample."
+      },
+      {
+        "path": "tests/test_examples.py",
+        "detail": "Independent product enumeration and occupation-number checks."
+      },
+      {
+        "path": "README.md#quick-start",
+        "detail": "Sample six new IDs while excluding a previous recipe."
+      },
+      {
+        "path": "src/capslice/_grid.py",
+        "detail": "Suffix counts and the map from sample IDs to allowed ranks."
+      },
+      {
+        "path": "src/capslice/_index.py",
+        "detail": "Batch ranking with a fixed total."
+      }
+    ],
+    "limits": "Use discrete integer units. The count tables have memory budgets. The NumPy index requires signed 64-bit totals and counts.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with OpenAI Codex.",
+    "next_question": "Which constraint changes allow saved trials to be reused while preserving a consistent ordering?",
+    "repo": "capslice",
+    "corrections": []
+  },
+  {
+    "id": "exclude-previous-subsets",
+    "question": "How can I sample 64 of 128 items without repeating a selection from a previous batch?",
+    "claim": "Number the possible subsets. Two batches of 30 with the same seed can still contain 60 distinct selections if the second draw excludes the first batch.",
+    "keywords": [
+      "sample subsets without replacement",
+      "choose k of n",
+      "exclude earlier trials",
+      "random combinations",
+      "uniform sampling",
+      "arbitrary precision",
+      "large combinatorial space"
+    ],
+    "assumptions": "Keep the item order fixed. Each binary vector has exactly 64 ones. Save all previously tried IDs and exclude them from the next draw.",
+    "disqualifier": "An ID from a different order may refer to a different selection. A uniform sample does not enforce balanced appearances of each item.",
+    "command": "python -c 'from capslice import Grid; g=Grid([range(2)]*128,64); a=g.sample_ids(30,seed=42); b=g.sample_ids(30,seed=42,exclude=a); print(g.size,len(set(a+b)))'",
+    "expected": "With CapSlice installed, 23951146041928082866135587776380551750 60.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#choose-64-of-128-items",
+        "detail": "Start another batch with the same seed and an exclusion list."
+      },
+      {
+        "path": "tests/test_grid.py",
+        "detail": "Independent count, rank round trips and a small exhaustive sampling control."
+      },
+      {
+        "path": "src/capslice/_grid.py",
+        "detail": "Exact count tables and sampling without replacement."
+      }
+    ],
+    "limits": "The count may exceed the 64-bit limit of the batch index. Grid stores suffix counts and has a memory budget.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with OpenAI Codex.",
+    "next_question": "How many selections remain after you exclude every prior trial?",
+    "repo": "capslice",
+    "corrections": []
+  },
+  {
+    "id": "compare-counter-solver",
+    "repo": "subset-lists",
+    "question": "How can I test whether another counter reconciliation tool returns every compatible row exactly once?",
+    "claim": "A second search based on individual and pair reports matches the complete 157-row answer in the twelve-counter test. It checks set equality and multiplicity.",
+    "keywords": [
+      "counter allocation",
+      "overlapping reports",
+      "regression test",
+      "duplicate output",
+      "candidate rows",
+      "list recovery",
+      "reference implementation",
+      "enumerate solutions",
+      "independent solver check",
+      "outlier"
+    ],
+    "assumptions": "Use the supplied synthetic reports. All twelve singleton readings and all pair readings appear. The first singleton is wrong by 500 and exactly one report may miss.",
+    "disqualifier": "A list with a repeated row and a missing row could still have length 157. Checking only its length misses both defects.",
+    "command": "python3 -BS check_demo.py",
+    "expected": "With Python 3.11+, expect all 157 rows to match the independent search, with no duplicates.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#check-an-alternative-solver",
+        "detail": "Which report structure this control needs."
+      },
+      {
+        "path": "tests/check_demo.py",
+        "detail": "Independent search and joint input check."
+      },
+      {
+        "path": "evidence/check_demo.txt",
+        "detail": "Observed comparison result."
+      }
+    ],
+    "limits": "The searches share the synthetic input. Without those singleton and pair reports this specific control need not work.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and Lean proofs. CC BY 4.0 for original exposition and measurement tables.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak directed the work. OpenAI Codex agents assisted with mathematics, formalization, software, research and writing.",
+    "corrections": [],
+    "next_question": "What independent check would catch a mistaken group mask in the original input?"
   },
   {
     "id": "timeline-marker-shift",
@@ -383,6 +1053,144 @@
     "next_question": "Which repeat shapes can the existing counter accept without changing how it handles labels?"
   },
   {
+    "id": "stable-stamp-inventory",
+    "question": "How many copies of each stamp value make a rule for missing totals hold at every larger stock?",
+    "claim": "For stamps worth 2 and 3, the rule fits one of each, fails when a second 3 arrives and holds forever from two 2s and one 3 onward. The only minimal stable stock is (2,1).",
+    "keywords": [
+      "additive combinatorics",
+      "finite sumsets",
+      "mixed sumsets",
+      "sumset stability",
+      "stamp inventory",
+      "integer choices",
+      "discrete slot",
+      "counterexample",
+      "stable threshold",
+      "fringes",
+      "independent slots",
+      "repeated sums",
+      "Python",
+      "Lean"
+    ],
+    "assumptions": "Independent slots with fixed finite sets of nonnegative integers, minimum zero, positive maxima and combined gcd one. Stability uses a fixed lower fringe, middle interval and reflected upper fringe at every componentwise increase.",
+    "disqualifier": "At stocks (1,2), both 4 and its complement 4 can be made with unlimited supplies. The actual inventory lacks a second 2.",
+    "command": "python3 -BS src/sumset_thresholds.py 0,2 0,3 --check 1,1",
+    "expected": "With Python 3.10+, the JSON reports stable false, counterexample stocks [1, 2] and missing total 4.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#test-a-rule-before-restocking",
+        "detail": "Check whether a missing-total rule survives every larger stock."
+      },
+      {
+        "path": "src/sumset_thresholds.py",
+        "detail": "Inventory check, exact threshold enumeration and compressed membership index."
+      },
+      {
+        "path": "tests/test_thresholds.py",
+        "detail": "A temporary fit, the sharp boundary and explicit sum comparisons."
+      },
+      {
+        "path": "formal/README.md",
+        "detail": "Which hypotheses remain outside the Lean audit."
+      },
+      {
+        "path": "paper/thresholds.tex",
+        "detail": "Proof of the two partial tests and finite search criterion."
+      }
+    ],
+    "limits": "Counts distinct totals. Correlated choices, finding assignments and counting them are outside scope. The compressed index needs one sufficiently large stock. The finite threshold search can be exponential.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs in Lean. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with assistance from OpenAI Codex. Builds on the eventual shape theorem of Han, Kirfel and Nathanson.",
+    "next_question": "How does the stable frontier change when every type must have positive stock?",
+    "repo": "sumset-thresholds",
+    "corrections": []
+  },
+  {
+    "id": "voucher-credit-band",
+    "question": "How many distinct checkout amounts can a fixed supply of vouchers cover in a price range?",
+    "claim": "Six vouchers with choices 0, 2 or 6 credits and two with 0 or 5 give 41 totals. Eleven fall between 31 and 44 inclusive. You can make 41 but cannot make 39.",
+    "keywords": [
+      "voucher credits",
+      "limited redemptions",
+      "fixed supplies",
+      "distinct amounts",
+      "reachable totals",
+      "attainable sums",
+      "count totals",
+      "price band",
+      "interval membership",
+      "independent choices",
+      "unused credits",
+      "inclusive endpoints",
+      "bounded subset sums"
+    ],
+    "assumptions": "Each voucher contributes exactly one of its listed integer amounts, independently. The largest choice is 6 and at least one stock reaches 5.",
+    "disqualifier": "If two vouchers cannot be used together, taking their contributions independently may offer an impossible amount.",
+    "command": "python -B -c 'from sumset_thresholds import Support; s=Support([[0,2,6],[0,5]],[6,2]); print(s.count(),s.count(31,44),39 in s,41 in s)'",
+    "expected": "After installation in Python 3.10 or newer, expect 41 11 False True.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#count-distinct-checkout-amounts",
+        "detail": "Count an inclusive band before offering individual amounts."
+      },
+      {
+        "path": "README.md#check-a-range-near-capacity",
+        "detail": "Check the upper end by counting unused credits."
+      },
+      {
+        "path": "tests/test_thresholds.py",
+        "detail": "Enumerate all 2,916 selections and compare membership for every amount from 0 through 46."
+      }
+    ],
+    "limits": "Counts distinct amounts. It cannot return selections, representation counts or probabilities. Large steps and spans can make the index impractical.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs in Lean. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with assistance from OpenAI Codex. Builds on the eventual shape theorem of Han, Kirfel and Nathanson.",
+    "next_question": "Which amounts become reachable with one extra voucher worth five credits?",
+    "repo": "sumset-thresholds",
+    "corrections": []
+  },
+  {
+    "id": "zero-winding-ice",
+    "question": "How many ice-rule states survive a zero-winding constraint in the 16-water cell?",
+    "claim": "Exactly 380 of 2,970 labelled arrangements have zero net bond crossings along all three axes. You can sample those arrangements directly through the Python interface.",
+    "keywords": [
+      "zero winding",
+      "proton ordering",
+      "net flow",
+      "polarization",
+      "draw ice configurations",
+      "winding vector",
+      "sample ice Ih"
+    ],
+    "assumptions": "Use the included GenIce 1h graph with fixed labels. Count equally weighted diagrams. Winding counts signed boundary crossings.",
+    "disqualifier": "An ice-rule state can have nonzero winding. A generator’s polarization target can also leave a residual.",
+    "command": "python -c 'from iceindex import Index,population; x=Index(1); print(x.size,population(1)[0,0,0],bool(x.winding(x.sample(32,zero=True,seed=42)).any()))'",
+    "expected": "After installation, 2970 380 False. All 32 sampled diagrams passed the winding check.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#choose-a-winding-sector",
+        "detail": "Which states the condition excludes."
+      },
+      {
+        "path": "src/iceindex/data/population1.csv",
+        "detail": "All 85 sectors and their counts."
+      },
+      {
+        "path": "tests/oracle.py",
+        "detail": "Independent enumeration."
+      }
+    ],
+    "limits": "Sampling uses replacement and a finite rejection budget. These counts are not thermal probabilities.",
+    "terms": "PolyForm Noncommercial 1.0.0 for original software. CC BY 4.0 for original writing. The project credits separate upstream components.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance. GenIce by Masakazu Matsumoto. Morrison and colleagues reported the small-box counts in 1997.",
+    "next_question": "How does the winding distribution change if arrangements have different energies?",
+    "repo": "iceindex",
+    "corrections": []
+  },
+  {
     "id": "noisy-counter-rows",
     "repo": "subset-lists",
     "question": "How many integer allocations fit my noisy subset sums if one report can be wrong?",
@@ -412,24 +1220,30 @@
     "expected": "With Python 3.11+, look for 157 distinct candidate rows, including the original.",
     "evidence": [
       {
-        "path": "recover.py",
+        "path": "src/subset_lists/recover.py",
         "detail": "Synthetic readings and enumeration."
       },
       {
-        "path": "check_demo.py",
+        "path": "tests/check_demo.py",
         "detail": "Independent construction and comparison of the full set of rows."
       },
       {
         "path": "README.md#why-157",
         "detail": "Counting argument using singleton and pair readings."
+      },
+      {
+        "path": "APPLICATIONS.md#recover-the-possible-rows",
+        "detail": "When a second reading can distinguish compatible rows."
       }
     ],
     "limits": "157 applies to these readings. The Lean counting inequality bounds families of rows and does not certify this run. The program solves selected groups of reports. For n counters and e allowed misses it needs e+1 groups of n linearly independent reports each. No report can appear in two groups. Iteration raises ValueError if greedy selection runs out of groups, even when solutions exist. The error leaves the count open.",
-    "terms": "PolyForm Noncommercial 1.0.0 for code. CC BY 4.0 for original exposition.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and Lean proofs. CC BY 4.0 for original exposition and measurement tables.",
     "notice": "NOTICE",
-    "credit": "Nick Oak, research note and software. OpenAI models assisted with mathematics, formalization, software, research and writing.",
-    "corrections": [],
-    "next_question": "How many of these reports can we remove while preserving exactly the same 157 rows?"
+    "credit": "Nick Oak directed the work. OpenAI Codex agents assisted with mathematics, formalization, software, research and writing.",
+    "corrections": [
+      "Use separate fresh iterators or reusable lists for each group. The solver now rejects a shared one-shot iterator and catches invalid sums such as True before collapsing duplicate integers."
+    ],
+    "next_question": "Can an extra reading distinguish the remaining rows without requiring more precise measurements?"
   },
   {
     "id": "proton-arrangements",
@@ -442,32 +1256,32 @@
       "hydrogen bond orientations",
       "water",
       "molecular simulation",
-      "unrank",
+      "rank and unrank",
       "periodic lattice",
-      "seeded trajectory",
-      "GRO file",
-      "polarization",
-      "sampling",
       "transfer matrix",
-      "GenIce3",
-      "winding vector"
+      "ice Ih proton configuration",
+      "reversible arrangement number"
     ],
     "assumptions": "Use the bundled 1h periodic graph with fixed oxygen labels. Every oxygen donates twice and accepts twice. Each allowed arrangement has the same weight.",
     "disqualifier": "Symmetry reduction changes the count. Sampling seeded molecular coordinates and assigning an integer to a graph orientation are distinct tasks.",
-    "command": "python3 oracle.py",
+    "command": "python3 tests/oracle.py",
     "expected": "Python 3.10+ and the standard library. The first line reads States 2970 sectors 85 zero 380.",
     "evidence": [
       {
-        "path": "oracle.py",
-        "detail": "Enumerate and check the small graph independently of the native index."
+        "path": "APPLICATIONS.md#return-to-one-arrangement",
+        "detail": "When a rank identifies the starting diagram."
       },
       {
-        "path": "tests/test_extreme.py",
-        "detail": "An independent check of 256 orientations in a boundary slice of the 128-water box."
+        "path": "tests/oracle.py",
+        "detail": "Enumerate the 16-water graph independently."
       },
       {
-        "path": "bench_stream.py",
-        "detail": "Compare full output bytes with stock GenIce3, including the one-frame cost."
+        "path": "tests/test_index.py",
+        "detail": "Compare every decoded state and winding to the independent counter."
+      },
+      {
+        "path": "include/index.hpp",
+        "detail": "Exact counts of possible completions."
       }
     ],
     "limits": "The decoder gives equal probabilities under ideal independent bits. A 64-bit seed cannot reach all large-box ranks on the first draw. No energy model is included.",
@@ -477,6 +1291,115 @@
     "next_question": "How many different labelled states correspond to each orientation after accounting for the cell symmetries?",
     "repo": "iceindex",
     "corrections": []
+  },
+  {
+    "id": "count-buffer-lookups",
+    "repo": "spectrum-peaks",
+    "question": "How many sample lookups do I actually pay for if a peak detector can stop early?",
+    "claim": "Across 34 inputs the exact-value detector needs 88 lookups at a budget of four, or 90 at a budget of five. The extra two lookups take the correct score from 33/34 to 34/34.",
+    "keywords": [
+      "actual reads",
+      "stop early",
+      "total accesses",
+      "sample costs",
+      "indexed buffer",
+      "sampling budget",
+      "detector",
+      "probe schedule",
+      "number of queries",
+      "shifted pulse",
+      "overload",
+      "sample fetches",
+      "early exit",
+      "actual lookups",
+      "sensor cost",
+      "scheduled sites",
+      "detector stops"
+    ],
+    "assumptions": "Append thirteen zeros to [6,5,5,2] and [3,7,4,4]. Test every circular shift of each pulse once. Read up to the budget at sites 0, 13, 9, 5, 1 in order. Stop at the first nonzero, which identifies the pulse, and guess the lower peak if all readings are zero.",
+    "disqualifier": "A threshold-only flag can miss the taller pulse after five probes. Counting all scheduled sites on a hit would overstate the number actually read.",
+    "command": "python3 -BS examples/read_trace.py",
+    "expected": "Budget 4: 88 lookups, 33/34 correct. Budget 5: 90 lookups, 34/34 correct.",
+    "evidence": [
+      {
+        "path": "examples/read_trace.py",
+        "detail": "Log only actual indexed accesses."
+      },
+      {
+        "path": "evidence/trace.txt",
+        "detail": "Compare two early stopping traces."
+      },
+      {
+        "path": "tests/test_packets.py",
+        "detail": "Test the lookup totals on other lengths."
+      },
+      {
+        "path": "APPLICATIONS.md#choose-extra-sample-reads",
+        "detail": "Count lookups separately from the maximum allowed per input."
+      }
+    ],
+    "limits": "These totals count sample accesses. To estimate latency or bandwidth on a device, measure the cost per lookup and how often each shift occurs in use.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations, figures, paper and measurement tables.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak directed the work. OpenAI Codex agents contributed to the mathematics, proofs, experiments, software and writing.",
+    "corrections": [],
+    "next_question": "How do the read totals change when the two pulses do not occur equally often?"
+  },
+  {
+    "id": "pulse-read-budget",
+    "repo": "spectrum-peaks",
+    "question": "How often can a randomized pulse classifier be right with too few sample reads for certainty?",
+    "claim": "For the two known four-sample pulses at any shift in 17 slots, four exact reads can guarantee 33/34 success probability. Five give certainty. Every deterministic four-read policy fails on some input.",
+    "keywords": [
+      "adaptive sampling",
+      "sample budget",
+      "circular buffer",
+      "worst case probability",
+      "decision tree",
+      "random offset",
+      "randomized queries",
+      "pulse shift",
+      "classify a peak",
+      "limited reads",
+      "grid",
+      "read limit",
+      "test every starting position",
+      "randomize first probe",
+      "randomizing the fallback",
+      "biased guess",
+      "missed pulse",
+      "success probability",
+      "probe coverage",
+      "overlapping probes"
+    ],
+    "assumptions": "Use unpadded rectangular Fourier magnitudes. The guarantee uses a uniformly chosen starting position and a fair fallback choice after all zeros, with a fresh seed for each decision.",
+    "disqualifier": "A fixed grid with a fixed fallback can succeed on 33 of 34 inputs yet fail on its remaining input every time.",
+    "command": "python3 -BS packets.py",
+    "expected": "With Python 3.11+, expect 88 length-budget pairs, 70,480 trials and the lines for four and five reads with guarantees 33/34 and 1.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#set-a-budget-when-errors-are-allowed",
+        "detail": "When to measure worst-case error."
+      },
+      {
+        "path": "src/packets.py",
+        "detail": "Exact adaptive search and the randomized strategy."
+      },
+      {
+        "path": "evidence/dp.txt",
+        "detail": "Counts and trial results."
+      },
+      {
+        "path": "SpectrumPeaks/Packets.lean",
+        "detail": "Upper bound and attaining strategy."
+      }
+    ],
+    "limits": "Noise, windows and different pulse families can change the guarantee. Do not assume an arbitrary signal belongs to the family.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations, figures, paper and measurement tables.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak directed the work. OpenAI Codex agents contributed to the mathematics, proofs, experiments, software and writing.",
+    "corrections": [],
+    "next_question": "If only a single comparison can be recorded at each position, which comparison preserves the guarantee?"
   },
   {
     "id": "false-periodic-rings",
@@ -577,7 +1500,14 @@
       "recorder overload",
       "ADC sample threshold",
       "alarm level",
-      "randomized queries"
+      "randomized queries",
+      "power bins",
+      "FFT magnitudes",
+      "low reading",
+      "hides a peak",
+      "same Fourier magnitudes different peaks",
+      "pulse sampling",
+      "detect overload"
     ],
     "assumptions": "A noiseless 17-sample circular buffer contains [6,5,5,2] or [3,7,4,4] followed by thirteen zeros, rotated by an unknown amount. Use the unwindowed 17-point transform and read exact amplitudes by index. The pulses share only zero. A single 3, 4 or 7 proves the peak is seven. A 2, 5 or 6 proves it is six. A single zero leaves both possibilities open.",
     "disqualifier": "Checking only whether a sample exceeds six at those five positions scores 22 of 34. Flagging an overload if any sampled value belongs to {3, 4, 7} works on all 34.",
@@ -599,14 +1529,66 @@
       {
         "path": "README.md#why-five-reads-suffice",
         "detail": "Why a read below the alarm level can reveal a threshold crossing elsewhere. The same example gives a randomized read budget."
+      },
+      {
+        "path": "APPLICATIONS.md#audit-a-recorder",
+        "detail": "What information the power spectrum loses under this measurement."
+      },
+      {
+        "path": "evidence/numerical.txt",
+        "detail": "The two 34-case scores and the recorded window comparison."
       }
     ],
     "limits": "Windowing, noise and other pulse families change the problem. These five samples alone cannot verify family membership.",
-    "terms": "PolyForm Noncommercial 1.0.0 for code and Lean sources. CC BY 4.0 for original explanations and the figure.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations, figures, paper and measurement tables.",
     "notice": "NOTICE.md",
     "credit": "Nick Oak directed the work. OpenAI Codex agents contributed to the mathematics, proofs, experiments, software and writing.",
     "corrections": [],
     "next_question": "How much uncertainty in each sample can the five-read strategy tolerate?"
+  },
+  {
+    "id": "occupation-vector-lookup",
+    "question": "What occupation vector does a saved state ID identify for particles on capped sites?",
+    "claim": "With two particles on three labeled sites capped at two, state ID 1 is [0, 1, 1]. With three particles it becomes [0, 2, 1].",
+    "keywords": [
+      "occupation number basis",
+      "particle states",
+      "NumPy batches",
+      "bounded integer vectors",
+      "fixed total",
+      "lexicographic order",
+      "rank and unrank",
+      "site capacities"
+    ],
+    "assumptions": "Use indistinguishable particles and labeled sites in a fixed order. Values are exact nonnegative integers and IDs start at zero.",
+    "disqualifier": "Changing the particle count can change a saved ID's meaning. A missing entry in a masked array invalidates the lookup.",
+    "command": "python examples/occupations.py 2 1",
+    "expected": "After installation, the example prints states 6 and id 1 occupations [0, 1, 1].",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#recover-a-particle-state",
+        "detail": "Decide whether the stored IDs still refer to the intended basis states."
+      },
+      {
+        "path": "examples/occupations.py",
+        "detail": "A command for recovering one vector and checking its rank."
+      },
+      {
+        "path": "tests/test_examples.py",
+        "detail": "Compare with an independent stars and bars count."
+      },
+      {
+        "path": "tests/test_index.py",
+        "detail": "Reject missing values and check array shapes."
+      }
+    ],
+    "limits": "The NumPy table uses signed 64-bit counts. Check site conventions before reusing IDs. This order does not identify states under a symmetry.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with OpenAI Codex.",
+    "next_question": "Which IDs change when a site cap is lowered?",
+    "repo": "capslice",
+    "corrections": []
   },
   {
     "id": "mask-audit-storage",
@@ -691,6 +1673,49 @@
     "credit": "Nick Oak with OpenAI Codex assistance in research, implementation, experiments, proof development and drafting.",
     "corrections": [],
     "next_question": "Which products does the target implementation add before widening?"
+  },
+  {
+    "id": "replay-ice-seeds",
+    "question": "When does batching GenIce3 exports save time while keeping the same GROMACS files?",
+    "claim": "All 20 pairs of output files matched byte for byte. For 256 TIP3P frames the median stock-to-batch time ratio was 33.78 across four trials. Stock won every single-frame trial.",
+    "keywords": [
+      "GenIce3 replay",
+      "GROMACS coordinates",
+      "proton configuration",
+      "seed batch",
+      "molecular simulation",
+      "hydrogen order",
+      "GRO file"
+    ],
+    "assumptions": "Use consecutive seeds with the pinned GenIce3 stack on the 128-water ice Ih cell. The stock exporter reused one object. Both timers include setup, writing and syncing.",
+    "disqualifier": "Setup can dominate a short stream. A match at the endpoints alone cannot certify intermediate frames.",
+    "command": "python3 -c 'import csv,statistics; r=list(csv.DictReader(open(\"evidence/paired.csv\"))); print(len(r),round(statistics.median(float(t[\"stock_seconds\"])/float(t[\"batch_seconds\"]) for t in r if t[\"frames\"]==\"256\"),2))'",
+    "expected": "20 33.78 from the recorded times, using only Python 3.10+ and the standard library.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#replay-a-genice3-seed-batch",
+        "detail": "When to keep seeds and generator settings."
+      },
+      {
+        "path": "evidence/paired.csv",
+        "detail": "Paired writes with seeds, times, byte counts and file digests."
+      },
+      {
+        "path": "experiments/bench_stream.py",
+        "detail": "Full-file comparison with stock exports."
+      },
+      {
+        "path": "src/iceindex/batch.py",
+        "detail": "Coordinate replay."
+      }
+    ],
+    "limits": "One CPU under the recorded conditions. Check full files on the target installation. This prepares starting coordinates without velocities or physical time.",
+    "terms": "PolyForm Noncommercial 1.0.0 for original software. CC BY 4.0 for original writing. The project credits separate upstream components.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance. GenIce by Masakazu Matsumoto. Morrison and colleagues reported the small-box counts in 1997.",
+    "next_question": "Where does batching begin to pay off for a different water model or host?",
+    "repo": "iceindex",
+    "corrections": []
   },
   {
     "id": "q31-rounding",
@@ -782,6 +1807,48 @@
     "next_question": "Which of the flagged layers actually change on identical inputs on the target host?"
   },
   {
+    "id": "known-video-tie",
+    "question": "Which marker bit should I check for a known frame selection error?",
+    "claim": "On the 67-to-61 grid, changing the probes from 5,15,25 to 15,25,55 catches the recorded discrepancy at 55. Checking the single bit at 55 detects that specific parity flip.",
+    "keywords": [
+      "parity probes",
+      "known frame mismatch",
+      "regression test video",
+      "sparse verification",
+      "three spot checks",
+      "check parity markers"
+    ],
+    "assumptions": "The source IDs at the endpoints are trusted. The exact proposal rounds ties to even. Its half-integer positions are known. For the theorem assume an affine floor or nearest-even sampler, or the single added measured trace.",
+    "disqualifier": "Changing ID 38 to 39 at slot 35 escapes both triples. A shift by two can also preserve a bit.",
+    "command": "python3 -BS -c 'from src.grid import probe_tie; print(probe_tie(67,61,55))'",
+    "expected": "Python 3.11+ prints {15: 0, 25: 0, 55: 0}. Each zero means an even frame number.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#guard-a-known-tie",
+        "detail": "Choose a regression check for a known error."
+      },
+      {
+        "path": "formal/Mapping/Grid.lean",
+        "detail": "Theorems about the original and shifted plan."
+      },
+      {
+        "path": "docs/PROOF-MAP.md#why-three-bits-work",
+        "detail": "Assumptions and alternating ties."
+      },
+      {
+        "path": "experiments/check_baselines.py",
+        "detail": "Other lengths and competing fixed checks."
+      }
+    ],
+    "limits": "The sparse certificate needs a restricted family of affine samplers. Choosing a known differing tie costs information. The experiment gives no estimate of real-world error frequency or model accuracy.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and Lean. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with OpenAI Codex assistance in mathematics, formalization, implementation and writing.",
+    "next_question": "Which three slots would catch the most errors on a new collection of lengths without first reading the full lists?",
+    "repo": "first-miss",
+    "corrections": []
+  },
+  {
     "id": "resized-mask-crop",
     "question": "Which part of a resized mask must I keep to preserve all its foreground pixels?",
     "claim": "A single foreground pixel in the example survives half-size sampling in a 1 by 1 crop at x=1 and y=0.",
@@ -821,11 +1888,99 @@
     "corrections": []
   },
   {
+    "id": "attainable-stock-totals",
+    "question": "Which totals can I make from a fixed stock of stamps, and how many different totals are there?",
+    "claim": "With one stamp worth two and two worth three, six totals are possible and four is missing. Adding another two makes four possible and raises the count to nine.",
+    "keywords": [
+      "membership queries",
+      "exact attainable totals",
+      "count distinct sums",
+      "fixed inventory",
+      "attainable scores",
+      "integer choices",
+      "aggregate costs",
+      "inclusive intervals",
+      "bounded support",
+      "compressed index",
+      "independent slots",
+      "finite sumsets",
+      "sumset support"
+    ],
+    "assumptions": "The slots are independent. Each finite set contains zero and has a positive maximum. Use nonnegative integers with combined gcd one. At least one stock must reach the overall largest choice minus one.",
+    "disqualifier": "Two stamps of value 2 and one of value 3 make 7, but they cannot make 6. Treating every amount up to the total as possible would invent an option.",
+    "command": "python -B examples/totals.py 1 2 4",
+    "expected": "After installation, from the checkout root with Python 3.10 or newer, expect distinct totals 6 and 4 attainable False.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#check-what-you-can-make-today",
+        "detail": "Test whether a requested amount should be offered."
+      },
+      {
+        "path": "examples/totals.py",
+        "detail": "Check membership and count totals using Support."
+      },
+      {
+        "path": "tests/test_thresholds.py",
+        "detail": "Explicit sums and guarded regression on a billion slots."
+      }
+    ],
+    "limits": "This counts distinct totals, not their representations. A large residue step or residual range can require substantial memory.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs in Lean. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with assistance from OpenAI Codex. Builds on the eventual shape theorem of Han, Kirfel and Nathanson.",
+    "next_question": "How does the count change if three values are permitted for a single slot?",
+    "repo": "sumset-thresholds",
+    "corrections": []
+  },
+  {
+    "id": "clip-frame-origin",
+    "question": "Why does a clip pass a frame sampling check only after I subtract its starting frame?",
+    "claim": "A 16-frame clip can select the same seven local frames starting at frame 40 or 41. Only the first absolute log here fits a single line rounded to nearest with ties to even.",
+    "keywords": [
+      "video clip start",
+      "frame numbering origin",
+      "frame IDs",
+      "nearest even rounding",
+      "time lapse",
+      "evenly spaced video frames",
+      "absolute versus relative indices"
+    ],
+    "assumptions": "Keep both endpoints. Round exact positions in local coordinates before adding the start. Compare with rounding absolute positions instead.",
+    "disqualifier": "If the recording uses a different sample grid or rounding policy, first identify that contract.",
+    "command": "python3 -BS -c 'from src.grid import fits,compare_ids; x=[0,2,5,8,10,12,15]; print(compare_ids(16,7,x), [fits([s+i for i in x],even=True) for s in (40,41)])'",
+    "expected": "Python 3.11+ prints [] [True, False]. Both windows have identical local IDs.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#check-where-frame-numbering-starts",
+        "detail": "Why the midpoint changes when the origin is odd."
+      },
+      {
+        "path": "tests/check_grid.py",
+        "detail": "Compare two offsets with exact rational arithmetic."
+      },
+      {
+        "path": "src/grid.py",
+        "detail": "Test rounding feasibility or compare with the proposed list."
+      }
+    ],
+    "limits": "The two tests establish consistency. They cannot recover the sampler implementation.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and Lean. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with OpenAI Codex assistance in mathematics, formalization, implementation and writing.",
+    "next_question": "How should a pipeline preserve local frame numbering across multiple cuts?",
+    "repo": "first-miss",
+    "corrections": []
+  },
+  {
     "id": "video-frame-tie",
     "question": "Why does a video sampler choose frame 61 where nearest-even interpolation gives 60?",
     "claim": "With 67 input frames and 61 output slots, rounding the binary64 step before multiplying changes the result at slot 55. Three early spot checks miss the change.",
     "keywords": [
       "video frame selection",
+      "validate selected frames",
+      "frame order and count",
+      "incomplete video sample",
+      "video sampling regression",
       "nearest even",
       "tie breaking",
       "floating point arithmetic",
@@ -847,20 +2002,24 @@
     "expected": "With Python 3.11+ the only differing tuple is (55, 60, 61). The command simulates the arithmetic. The optional CPU experiment reads pixels.",
     "evidence": [
       {
+        "path": "APPLICATIONS.md#check-a-sampler-change",
+        "detail": "Compare source IDs after updating a video sampler."
+      },
+      {
         "path": "experiments/grid.py",
-        "detail": "Compute the exact and floating-point source IDs."
+        "detail": "Compute the exact and floating-point IDs."
+      },
+      {
+        "path": "src/grid.py",
+        "detail": "Compare full lists using integers."
+      },
+      {
+        "path": "evidence/sweep.csv",
+        "detail": "8,256 pairs of input and output lengths."
       },
       {
         "path": "experiments/check_baselines.py",
-        "detail": "Product-first arithmetic and two fixed plans on 8,256 grids."
-      },
-      {
-        "path": "docs/runs/grid-linux.txt",
-        "detail": "Pixel IDs and metadata with Transformers 5.5.0 and 5.27.1."
-      },
-      {
-        "path": "PROOF-MAP.md",
-        "detail": "Assumptions behind the Lean results and the separate computational checks."
+        "detail": "Product-first arithmetic and two fixed plans."
       }
     ],
     "limits": "The sparse certificate needs a restricted family of affine samplers. Choosing a known differing tie costs information. The experiment gives no estimate of real-world error frequency or model accuracy.",
@@ -870,5 +2029,55 @@
     "next_question": "Which three slots would catch the most errors on a new collection of lengths without first reading the full lists?",
     "repo": "first-miss",
     "corrections": []
+  },
+  {
+    "id": "fft-padding-order",
+    "repo": "spectrum-peaks",
+    "question": "Will padding a circular buffer to the next FFT length help a detector identify an overload?",
+    "claim": "Extending 17 samples to 18 after rotation separates six cases. A detector that sees only the spectrum can now get 20 of 34 right, up from 17. For certainty the worst-case number of raw sample reads drops from five to four.",
+    "keywords": [
+      "zero padding",
+      "transform size",
+      "phase retrieval",
+      "circular shift",
+      "left rotation",
+      "FFT length round up",
+      "Signalsmith FFT",
+      "power spectrum",
+      "raw sample budget",
+      "neighbor products",
+      "lag one",
+      "pulse classification",
+      "autocorrelation",
+      "signal processing"
+    ],
+    "assumptions": "Use the two documented pulses, all 17 left shifts of each, equal weights and all squared magnitudes of the rectangular transform. The extra slot is zero. Each queried raw amplitude is exact.",
+    "disqualifier": "Pad first and rotate the longer block. The same shifts give just one spectrum and a best score of 17 of 34.",
+    "command": "python3 -BS examples/compare_padding.py 17 18",
+    "expected": "With Python 3.11+, expect 7 classes and 20/34 for rotate then pad, 1 class and 17/34 for pad then rotate.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#check-an-fft-length-change",
+        "detail": "Send only the labelled case’s samples to your FFT."
+      },
+      {
+        "path": "evidence/order.txt",
+        "detail": "Exact scores for both orders."
+      },
+      {
+        "path": "docs/padding.md#a-test-with-a-real-fft",
+        "detail": "Pinned C++ FFT comparison and numerical tolerance."
+      },
+      {
+        "path": "SpectrumPeaks/Laws.lean",
+        "detail": "The two read budgets under their stated hypotheses."
+      }
+    ],
+    "limits": "These counts assume exact measurements. Scores under equal weights and guarantees on every input are different. With no reads the best worst-case success probability remains one half.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations, figures, paper and measurement tables.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak directed the work. OpenAI Codex agents contributed to the mathematics, proofs, experiments, software and writing.",
+    "corrections": [],
+    "next_question": "Does the transform in your own pipeline append zeros before or after choosing the start of the buffer?"
   }
 ]

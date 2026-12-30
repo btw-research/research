@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import sys
 import unicodedata
 
 
@@ -93,15 +94,39 @@ def load():
     return entries
 
 
-def words(text):
+def normalized_text(text, *, expand=False):
     # Keep decimal measurements intact and distinguish angstroms from the article "a".
-    text = text.replace("Å", " angstrom ").replace("å", " angstrom ")
+    text = unicodedata.normalize("NFC", text.replace("_", " "))
+    # Leave the initial letter of “ångström” alone. Accept e.g. 2.85Å too.
+    text = re.sub(r"(?<![^\W\d])[Åå](?!\w)", " angstrom ", text)
     split = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)
     split = re.sub(r"(?<=[A-Z])(?=[A-Z][a-z])", " ", split)
-    normalized = unicodedata.normalize("NFKD", (text + " " + split).casefold())
+    if expand:
+        text += " " + split
+    normalized = unicodedata.normalize("NFKD", text.casefold())
     normalized = "".join(c for c in normalized if not unicodedata.combining(c))
-    normalized = normalized.replace("c++", "cpp")
-    for word in set(re.findall(r"[0-9]+\.[0-9]+|[a-z0-9]+", normalized)) - STOP:
+    # Split adjacent units as well as “16-bit” or “16 bit”.
+    normalized = re.sub(r"(?<=\d)(?=(?:angstrom|nm|pm|bit|ms|hz)s?\b)", " ", normalized)
+    return normalized.replace("c++", "cpp")
+
+
+def tokens(text, *, expand=False):
+    return re.findall(r"[0-9]+\.[0-9]+|[^\W_]+", normalized_text(text, expand=expand))
+
+
+def measurements(text):
+    """Keep a few explicit number-unit pairs together. No unit conversion."""
+    items = tokens(text)
+    return {(value, unit.removesuffix("s") if unit not in ("ms", "hz") else unit)
+            for value, unit in zip(items, items[1:])
+            if re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value)
+            and re.fullmatch(r"angstroms?|nm|pm|bits?|ms|hz", unit)}
+
+
+def words(text, *, expand=True):
+    for word in set(tokens(text, expand=expand)) - STOP:
+        if expand and word == "python3":
+            yield "python"
         if len(word) > 4 and word.endswith("ies"):
             word = word[:-3] + "y"
         elif word.endswith(("sses", "ches", "xes", "shes")):
@@ -112,7 +137,11 @@ def words(text):
 
 
 def search(rows, query):
-    need = set(words(query))
+    # Index both full identifiers and their parts, but only count each
+    # original query term once, whether joined by spaces or punctuation.
+    need = set(words(query, expand=False))
+    units = measurements(query)
+    phrase = normalized_text(query).strip()
     hits = []
     for row in rows:
         evidence_text = " ".join(
@@ -125,10 +154,16 @@ def search(rows, query):
         component_text = " ".join((
             row["id"], row["repo"], evidence_text, row["command"], row["expected"],
         ))
+        if units and not units <= measurements(problem_text + " " + component_text):
+            continue
         problem = need & set(words(problem_text))
         component = need & set(words(component_text))
         hit = problem | component
         exact = query.strip().casefold() in (row["id"], row["repo"], row["question"].casefold())
+        # A named component such as QLinearMatMul can stand alone.
+        if len(need) == 1:
+            exact |= any(phrase == normalized_text(term) and len(set(words(term))) > 1
+                         for term in row["keywords"])
         # A single shared word is usually incidental (for example, "rings" in
         # an unrelated query). Exact catalogue identifiers and questions remain
         # directly addressable. Short free-text searches need all their terms.
@@ -143,11 +178,11 @@ def search(rows, query):
             # component lookup than the same word in a result description.
             names = " ".join([row["command"], row["repo"], row["id"],
                               *(item["path"].split("#", 1)[0] for item in row["evidence"])])
-            names = re.sub(r"\bpython3\b", "python3 python", names, flags=re.I)
             named = need & set(words(names))
-            keyword = any(need == set(words(term)) for term in row["keywords"])
+            keyword = any(need == set(words(term, expand=False)) for term in row["keywords"])
+            in_keyword = any(phrase in normalized_text(term) for term in row["keywords"])
             title = len(need & set(words(row["question"])))
-            score = (exact, len(hit), keyword, title, max(len(problem), len(component)),
+            score = (exact, len(hit), keyword, in_keyword, title, max(len(problem), len(component)),
                      len(named), len(problem))
             hits.append((score, dict(row, matched=sorted(hit))))
     return [row for _, row in sorted(hits, key=lambda pair: pair[0], reverse=True)]
@@ -163,7 +198,7 @@ def display(row, full):
     print("  Limit", row["limits"])
     print("  Source", row["source"])
     if full:
-        print("  Run in", row["repo"], "→", row["command"])
+        print("  Run in a separate checkout of", row["repo"], "at the revision above →", row["command"])
         print(" ", row["expected"])
         for item in row["evidence"]:
             print(" ", item["detail"], item["url"])
@@ -232,4 +267,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     raise SystemExit(main())
