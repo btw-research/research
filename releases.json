@@ -1,0 +1,18 @@
+{
+  "cellrings": {
+    "commit": "78628e0a632ac774f43ece8ca060dc0cca692dc1",
+    "archive_sha256": "85484bfe6d6151e224ec9449467811dd020bd9eef9de33c18cc77479fa064cf5"
+  },
+  "roundaudit": {
+    "commit": "65bf615d793b872d2bd6a21427dbb5cd12b3794c",
+    "archive_sha256": "8f3aaccf3a1fbf8abb80407a017a0af6c2178b97d1359e16a5803fc684b15275"
+  },
+  "spectrum-peaks": {
+    "commit": "91fad4620eb7eaaddf39a0ad1215720633ece674",
+    "archive_sha256": "ae56ae84824d87592e4e625a0307f206b83e8c728980e7c225fc4d1c58e19096"
+  },
+  "subset-lists": {
+    "commit": "054629c87e091209ab64aca2fc4d48cfef8098a3",
+    "archive_sha256": "ffbad4f3f9be7afa46fd1c597ec028cfc9cdb4311dec2c44f1897963b9bfaa87"
+  }
+}

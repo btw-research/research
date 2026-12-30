@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+type: software
+title: "btw, research · Question index"
+authors:
+  - family-names: Oak
+    given-names: Nick
+message: "Please cite the result's original project and revision. Cite this index if you use its search or records."
+repository-code: "https://github.com/btw-research/research"
+abstract: "An offline keyword search across reproducible experiments, examples and proofs. Records link assumptions, failure cases, commands and evidence to specific project revisions."
+license-url: "https://polyformproject.org/licenses/noncommercial/1.0.0"

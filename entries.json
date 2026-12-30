@@ -1,0 +1,232 @@
+[
+  {
+    "id": "false-periodic-rings",
+    "repo": "cellrings",
+    "question": "Does a bond path that returns to the same atom number close in the same periodic cell?",
+    "claim": "All 79 apparent fifteen-bond rings in the silicon example end at a different image of the starting atom. One bit tracking the parity of x + y + z separates every such pair of endpoints.",
+    "keywords": [
+      "periodic boundary conditions",
+      "amorphous silicon",
+      "atom ID",
+      "simulation box",
+      "crystal lattice",
+      "shortest path ring statistics",
+      "false cycles",
+      "winding",
+      "supercell",
+      "checkerboard",
+      "translation",
+      "graph distance",
+      "wraparound",
+      "first_winding",
+      "histogram",
+      "bond network",
+      "lattice direction",
+      "maximum ring size",
+      "bond length limit",
+      "repeated cell"
+    ],
+    "assumptions": "Use frame 2490 with bonds strictly shorter than 2.85 Å and unit cost per bond. Count simple shortest-path rings up to translation, reversal and rotation. The integer coordinates x, y and z index cells.",
+    "disqualifier": "At 21 bonds a walk from atom 9 reaches its image at (1, −1, 0). Both addresses have even parity, so the bit misses the false return.",
+    "command": "python examples/frame2490.py",
+    "expected": "After installing the package with Python 3.10+, the 15-bond column reads 79 for labels alone, 50 for double x, 0 for parity and 0 for periodic.",
+    "evidence": [
+      {
+        "path": "examples/frame2490.py",
+        "detail": "Frame check, walks and ring histograms."
+      },
+      {
+        "path": "examples/data/README.md",
+        "detail": "Frame source and attribution."
+      },
+      {
+        "path": "docs/supercell.md",
+        "detail": "Why separating short returns protects the shortest-path test."
+      },
+      {
+        "path": "formal/README.md",
+        "detail": "Scope of the minimum-address proof for the encoded graph."
+      }
+    ],
+    "limits": "The counts depend on the frame, bond cutoff and ring definition. The proof concerns address counts on an encoded graph. The histogram and repeat APIs stop at 20 bonds.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software. CC BY 4.0 for original exposition and figures. The silicon data retain separate CC BY 4.0 attribution.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance. Silicon data by Louise A. M. Rosset, David A. Drabold and Volker L. Deringer, doi:10.5281/zenodo.14203730.",
+    "corrections": [],
+    "next_question": "How sensitive is the first false return in this frame to the choice of bond cutoff?"
+  },
+  {
+    "id": "noisy-counter-rows",
+    "repo": "subset-lists",
+    "question": "How many integer allocations fit my noisy subset sums if one report can be wrong?",
+    "claim": "Exactly 157 distinct rows fit the synthetic 12-counter example. They are the original, 24 single changes by one and 132 ways to raise one counter by one and lower another by one.",
+    "keywords": [
+      "reconstruct counters",
+      "recover allocations",
+      "enumerate integer solutions",
+      "allowed values",
+      "list recovery",
+      "greedy solver",
+      "disjoint independent groups",
+      "aggregate readings",
+      "overlapping groups",
+      "pairwise totals",
+      "partial sums",
+      "measurement error",
+      "outlier",
+      "allowed misses",
+      "bitmask",
+      "ambiguity",
+      "candidate count"
+    ],
+    "assumptions": "Start with counter i equal to 10^15 + i^2 for i from 0 to 11. Take the first 3,000 distinct nonempty masks ordered by size then mask number. Allow each true sum and its two immediate neighbours. Shift all options for mask 1 up by 500. Require at least 2,999 hits on a single integer row. Any one report may miss. In a smaller problem, drop each report in turn. Keep every integer solution to the remaining reports. Take the union and count a repeated row only once. For example, suppose x is 1 or 2, y is 2 and x+y is 3. Ignoring the total gives (1,2) and (2,2). Ignoring y gives (1,2) and (2,1). Ignoring x gives (1,2). Keep all three distinct rows, including (2,2) with the wrong total.",
+    "disqualifier": "Take a different collection of 3,000 reports. Let all 2,047 nonempty subsets of the first eleven counters accept zero. If 2,047 hits suffice, setting those eleven counters to zero leaves the twelfth free to take any integer.",
+    "command": "python3 -B recover.py",
+    "expected": "With Python 3.11+, look for 157 distinct candidate rows, including the original.",
+    "evidence": [
+      {
+        "path": "recover.py",
+        "detail": "Synthetic readings and enumeration."
+      },
+      {
+        "path": "check_demo.py",
+        "detail": "Independent construction and comparison of the full set of rows."
+      },
+      {
+        "path": "README.md#why-157",
+        "detail": "Counting argument using singleton and pair readings."
+      }
+    ],
+    "limits": "157 applies to these readings. The Lean counting inequality bounds families of rows and does not certify this run. The program solves selected groups of reports. For n counters and e allowed misses it needs e+1 groups of n linearly independent reports each. No report can appear in two groups. Iteration raises ValueError if greedy selection runs out of groups, even when solutions exist. The error leaves the count open.",
+    "terms": "PolyForm Noncommercial 1.0.0 for code. CC BY 4.0 for original exposition.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak, research note and software. OpenAI models assisted with mathematics, formalization, software, research and writing.",
+    "corrections": [],
+    "next_question": "How many of these reports can we remove while preserving exactly the same 157 rows?"
+  },
+  {
+    "id": "peak-from-magnitudes",
+    "repo": "spectrum-peaks",
+    "question": "I saved every Fourier magnitude. How many samples must I read to tell if a peak exceeded six?",
+    "claim": "All 34 signals have the same power spectrum. Exact reads at zero-based indices [0, 13, 9, 5, 1] always decide whether the peak exceeds six. Four reads can fail even if each position depends on earlier answers.",
+    "keywords": [
+      "FFT DFT phase retrieval",
+      "periodogram",
+      "circular autocorrelation",
+      "homometric signals",
+      "threshold crossing",
+      "peak detection",
+      "amplitude",
+      "audio clipping",
+      "unknown shift",
+      "adaptive sampling",
+      "choose probes adaptively",
+      "raw sample budget",
+      "zero padding",
+      "shifted pulse",
+      "exact reading",
+      "signal reconstruction",
+      "worst case classification",
+      "periodic Hann window",
+      "frequency bins",
+      "polynomial factor reversal",
+      "crest factor",
+      "phase ambiguity",
+      "nonnegative pulses",
+      "recorder overload",
+      "ADC sample threshold",
+      "alarm level",
+      "randomized queries"
+    ],
+    "assumptions": "A noiseless 17-sample circular buffer contains [6,5,5,2] or [3,7,4,4] followed by thirteen zeros, rotated by an unknown amount. Use the unwindowed 17-point transform and read exact amplitudes by index. The pulses share only zero. A single 3, 4 or 7 proves the peak is seven. A 2, 5 or 6 proves it is six. A single zero leaves both possibilities open.",
+    "disqualifier": "Checking only whether a sample exceeds six at those five positions scores 22 of 34. Flagging an overload if any sampled value belongs to {3, 4, 7} works on all 34.",
+    "command": "python3 -BS experiments/periodogram.py",
+    "expected": "With Python 3.11+, look for exact 34/34 and threshold flags 22/34 on the five-read line.",
+    "evidence": [
+      {
+        "path": "SpectrumPeaks/Packets.lean",
+        "detail": "Lean statements for the spectrum tie and read budget."
+      },
+      {
+        "path": "experiments/periodogram.py",
+        "detail": "Integer autocorrelations and both read strategies over all 34 inputs."
+      },
+      {
+        "path": "VERIFY.md#numerical-controls",
+        "detail": "A periodic Hann window separates all 289 opposite-label pairs in this numerical test."
+      },
+      {
+        "path": "README.md#why-five-reads-suffice",
+        "detail": "Why a read below the alarm level can reveal a threshold crossing elsewhere. The same example gives a randomized read budget."
+      }
+    ],
+    "limits": "Windowing, noise and other pulse families change the problem. These five samples alone cannot verify family membership.",
+    "terms": "PolyForm Noncommercial 1.0.0 for code and Lean sources. CC BY 4.0 for original explanations and the figure.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak directed the work. OpenAI Codex agents contributed to the mathematics, proofs, experiments, software and writing.",
+    "corrections": [],
+    "next_question": "How much uncertainty in each sample can the five-read strategy tolerate?"
+  },
+  {
+    "id": "int8-permutation",
+    "repo": "roundaudit",
+    "question": "Why might swapping input bytes change an INT8 inference result when the exact dot product stays the same?",
+    "claim": "For two orders of the same input, the signed-weight graph returned [128, 253] on one Xeon VM and [253, 253] on an Apple M4 Pro. The unsigned control returned [253, 253] on both. Rounding the exact dot product alone cannot explain the split.",
+    "keywords": [
+      "CPU migration",
+      "ONNX Runtime",
+      "ORT",
+      "QLinearMatMul",
+      "quantized matrix multiplication",
+      "quantization",
+      "quantisation",
+      "rounding",
+      "saturation",
+      "overflow",
+      "intermediate clamp",
+      "signed weights",
+      "uint8",
+      "AVX2",
+      "VNNI",
+      "permutation",
+      "reproducibility",
+      "numerical drift",
+      "dot product",
+      "accumulation order",
+      "signed versus unsigned",
+      "byte products",
+      "requantization scale",
+      "integer arithmetic",
+      "cancellation",
+      "pairwise addition"
+    ],
+    "assumptions": "Recorded runs used ONNX Runtime 1.32.0 with CPUExecutionProvider. Multiply [255,255,0] and [255,0,255] by three weights of 127. Divide by 256 and round. The unsigned control stores 255 with zero point 128.",
+    "disqualifier": "Another Xeon VM with VNNI visible returned [253, 253] for both graphs. A processor brand cannot predict the split.",
+    "command": "roundaudit-onnx --probe",
+    "expected": "After installing the onnx extra, expected is [253, 253]. Compare native and unsigned with this reference. Actual arrays depend on the host and build.",
+    "evidence": [
+      {
+        "path": "evidence/triplet.json",
+        "detail": "Xeon split."
+      },
+      {
+        "path": "evidence/apple-probe.json",
+        "detail": "M4 Pro comparison."
+      },
+      {
+        "path": "evidence/xeon-vnni.json",
+        "detail": "Second Xeon comparison."
+      },
+      {
+        "path": "python/roundaudit_onnx.py",
+        "detail": "Graph construction and arithmetic reference."
+      }
+    ],
+    "limits": "An intermediate signed 16-bit clamp fits the observation. No instruction trace establishes the cause. Other graph shapes, builds and execution providers may select other kernels.",
+    "terms": "PolyForm Noncommercial 1.0.0 for code. CC BY 4.0 for original explanations.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance in research, implementation, experiments, proof development and drafting.",
+    "corrections": [],
+    "next_question": "Which kernel and intermediate arithmetic produced the split in the first Xeon run?"
+  }
+]

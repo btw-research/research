@@ -1,0 +1,43 @@
+btw, research · Question index
+Copyright 2026 Nick Oak
+Created with OpenAI Codex.
+
+Software
+
+The original software, including checks and code examples, is
+source-available under the PolyForm Noncommercial License 1.0.0.
+See LICENSE for the full terms.
+
+Permitted purposes include any noncommercial purpose and use by any
+charitable organization, educational institution, public research
+organization, public safety or health organization, environmental
+protection organization, or government institution, regardless of the
+source of funding or obligations resulting from the funding.
+
+When distributing the software, pass on the terms or their URL and any
+Required Notice lines supplied by the licensor. The patent license covers
+claims the licensor can license or becomes able to license that you would
+infringe by using the software. The Patent Defense clause applies.
+
+To request separate commercial software terms, open a non-confidential
+request to connect at https://github.com/btw-research/research/issues.
+Issues are public. Keep private information out of them.
+
+Writing and catalogue records
+
+The original writing in README.md and the original selection, arrangement
+and explanatory text in entries.json and releases.json are available
+under Creative Commons Attribution 4.0 International (CC BY 4.0).
+You may share and adapt them, including commercially. Credit Nick Oak,
+retain the supplied attribution and license information, link to the
+source and license and indicate changes. Software examples remain under
+the software terms above.
+
+Source  https://github.com/btw-research/research
+Terms   https://creativecommons.org/licenses/by/4.0/
+
+These grants cover only rights held by the licensor. Existing rights
+and prior grants remain intact. Each linked project has its own terms,
+attribution and third-party notices. Check them at the cited revision.
+No rights to linked materials are granted through this index. Python
+is a separate dependency under its own license.
