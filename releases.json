@@ -1,11 +1,31 @@
 {
+  "bucketbracket": {
+    "commit": "eab70b2d2fb813be5a76a24634663808652b90ca",
+    "archive_sha256": "def20addae7d1d758a6ebfae5040b0f79571074781214c2ad94ce19505830d4d"
+  },
   "cellrings": {
-    "commit": "78628e0a632ac774f43ece8ca060dc0cca692dc1",
-    "archive_sha256": "85484bfe6d6151e224ec9449467811dd020bd9eef9de33c18cc77479fa064cf5"
+    "commit": "7375fbebc08d579470fa2762fbdbc48d297c7b59",
+    "archive_sha256": "fef0a2a5f34d48944fd9b5292f9a3ea3c40fa347fc82a32b7179b37625e3b2f9"
+  },
+  "dotrow": {
+    "commit": "db178e6b41c0e3b4ff769a4b9a2903543ca4432d",
+    "archive_sha256": "370288582723b637478131790a69dd0ce5f16d10ac1716fd659434b0069f7810"
+  },
+  "first-miss": {
+    "commit": "c5e3e2d0497664ac26298fb009a2a577a4043ccc",
+    "archive_sha256": "0559432d24db61c068949d647c08a8d576965a27b4d283f08a7d253c969545d3"
+  },
+  "iceindex": {
+    "commit": "8005dc3698419028f65469f09b53f985f5102dd0",
+    "archive_sha256": "73c625543ef50b59732fb31458584235e34aa583ae8c8c588299476cd9ed8598"
+  },
+  "maskstep": {
+    "commit": "51a0431a4127b49a1a8e4b72fc1fe65930d4387e",
+    "archive_sha256": "5a28aeed6e75f70f943cfd86d46c64edfadad3507b356dd150b1850211bd0ea8"
   },
   "roundaudit": {
-    "commit": "65bf615d793b872d2bd6a21427dbb5cd12b3794c",
-    "archive_sha256": "8f3aaccf3a1fbf8abb80407a017a0af6c2178b97d1359e16a5803fc684b15275"
+    "commit": "71bc6a16968a4af53309c845c91e9c67053f4f76",
+    "archive_sha256": "f2b71afc48cbfb1239ae06b0036fe586ad3b639dfaba647fc0ef53d5c3401d6e"
   },
   "spectrum-peaks": {
     "commit": "91fad4620eb7eaaddf39a0ad1215720633ece674",

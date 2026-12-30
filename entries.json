@@ -1,59 +1,386 @@
 [
   {
-    "id": "false-periodic-rings",
-    "repo": "cellrings",
-    "question": "Does a bond path that returns to the same atom number close in the same periodic cell?",
-    "claim": "All 79 apparent fifteen-bond rings in the silicon example end at a different image of the starting atom. One bit tracking the parity of x + y + z separates every such pair of endpoints.",
+    "id": "unsigned-weight-control",
+    "repo": "roundaudit",
+    "question": "Can I change an ONNX model’s weight encoding without changing its centered values?",
+    "claim": "Adding 128 to a signed byte weight and its zero point preserves their difference. RoundAudit can write a separate unsigned comparison model while leaving the original unchanged.",
     "keywords": [
-      "periodic boundary conditions",
-      "amorphous silicon",
-      "atom ID",
-      "simulation box",
-      "crystal lattice",
-      "shortest path ring statistics",
-      "false cycles",
-      "winding",
-      "supercell",
-      "checkerboard",
-      "translation",
-      "graph distance",
-      "wraparound",
-      "first_winding",
-      "histogram",
-      "bond network",
-      "lattice direction",
-      "maximum ring size",
-      "bond length limit",
-      "repeated cell"
+      "ONNX Runtime",
+      "int8",
+      "uint8",
+      "zero point",
+      "weight recoding",
+      "signed to unsigned",
+      "separate model",
+      "quantization",
+      "re-encoding",
+      "shared weights",
+      "CPU comparison"
     ],
-    "assumptions": "Use frame 2490 with bonds strictly shorter than 2.85 Å and unit cost per bond. Count simple shortest-path rings up to translation, reversal and rotation. The integer coordinates x, y and z index cells.",
-    "disqualifier": "At 21 bonds a walk from atom 9 reaches its image at (1, −1, 0). Both addresses have even parity, so the bit misses the false return.",
-    "command": "python examples/frame2490.py",
-    "expected": "After installing the package with Python 3.10+, the 15-bond column reads 79 for labels alone, 50 for double x, 0 for parity and 0 for periodic.",
+    "assumptions": "Use supported nodes with constant signed weights and matching zero points. Keep scales and input tensors fixed when comparing runs.",
+    "disqualifier": "A different encoding can change runtime dispatch. Agreement on a sample cannot certify a replacement model.",
+    "command": "python -c 'from examples.check_export import example,comparison_for; import roundaudit_onnx as a; m=example(65); before=m.SerializeToString(); n,ids=comparison_for(m); print(ids,a.analyze(n)[0][\"status\"],m.SerializeToString()==before)'",
+    "expected": "With the onnx extra installed, [0] already_unsigned True identifies the recoded node and confirms the source bytes stayed intact.",
     "evidence": [
       {
-        "path": "examples/frame2490.py",
-        "detail": "Frame check, walks and ring histograms."
+        "path": "APPLICATIONS.md#comparison-model",
+        "detail": "When to use a comparison model."
       },
       {
-        "path": "examples/data/README.md",
-        "detail": "Frame source and attribution."
+        "path": "docs/MODEL.md#make-a-control",
+        "detail": "Write the copy and choose which nodes to change."
+      },
+      {
+        "path": "tests/test_onnx.py",
+        "detail": "Copy and shared-weight checks."
+      },
+      {
+        "path": "formal/Reach/Pairs.lean",
+        "detail": "Offset identity."
+      },
+      {
+        "path": "evidence/mobilenetv2.csv",
+        "detail": "Top classes on the same inputs before and after the control."
+      }
+    ],
+    "limits": "The identity holds for centered arithmetic. It does not fix the width of a machine intermediate or establish prediction accuracy.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations and tables.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance in research, implementation, experiments, proof development and drafting.",
+    "corrections": [],
+    "next_question": "Does the same input still change the output if only the exposed nodes are recoded?"
+  },
+  {
+    "id": "reuse-cell-repeat",
+    "repo": "cellrings",
+    "question": "Can I reuse the same periodic repeat when I raise the maximum ring length?",
+    "claim": "On a four-site wire, two copies suffice through seven bonds. At eight, that repeat closes a false octagon. Three copies keep it open.",
+    "keywords": [
+      "ring size cutoff",
+      "extend a scan",
+      "finite repeat",
+      "number of cells",
+      "supercell planning",
+      "periodic boundary conditions",
+      "winding",
+      "shortest path",
+      "wire"
+    ],
+    "assumptions": "Use the four bonds of a chain that continues one cell forward every fourth step. Keep the shifts and count each bond as one step.",
+    "disqualifier": "The repeat protects a graph calculation. It cannot determine whether a simulation box is physically large enough.",
+    "command": "python -c 'from cellrings import Network; g=Network([(0,1,0,0,0),(1,2,0,0,0),(2,3,0,0,0),(3,0,1,0,0)]); print(g.supercell(7).index,g.supercell(8).index)'",
+    "expected": "With CellRings installed, the minimum changes from 2 to 3. The command prints 2 3.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#set-the-length-cutoff",
+        "detail": "When a previously safe repeat fails."
       },
       {
         "path": "docs/supercell.md",
-        "detail": "Why separating short returns protects the shortest-path test."
+        "detail": "Wire example and short-return test."
       },
       {
         "path": "formal/README.md",
-        "detail": "Scope of the minimum-address proof for the encoded graph."
+        "detail": "Separate silicon case with an address change at 21 bonds."
       }
     ],
-    "limits": "The counts depend on the frame, bond cutoff and ring definition. The proof concerns address counts on an encoded graph. The histogram and repeat APIs stop at 20 bonds.",
+    "limits": "Rerun the planner when the graph or length changes. The silicon proof extends to 21 bonds, while the planning API stops at 20.",
     "terms": "PolyForm Noncommercial 1.0.0 for software. CC BY 4.0 for original exposition and figures. The silicon data retain separate CC BY 4.0 attribution.",
     "notice": "NOTICE.md",
     "credit": "Nick Oak with OpenAI Codex assistance. Silicon data by Louise A. M. Rosset, David A. Drabold and Volker L. Deringer, doi:10.5281/zenodo.14203730.",
     "corrections": [],
-    "next_question": "How sensitive is the first false return in this frame to the choice of bond cutoff?"
+    "next_question": "At which higher cutoff does a particular repeat first identify two reachable copies of the same atom?"
+  },
+  {
+    "id": "int8-permutation",
+    "repo": "roundaudit",
+    "question": "Can a three-byte test expose an INT8 inference difference between CPUs without sharing my model?",
+    "claim": "Two byte orders with the same exact dot product gave [128, 253] on one Xeon and [253, 253] on an M4 Pro. The unsigned control gave [253, 253] on both. Separately, the two hosts chose different top classes on 30 of 100 MobileNet V2 inputs and on zero after recoding the Xeon weights.",
+    "keywords": [
+      "CPU migration",
+      "ONNX Runtime",
+      "ORT",
+      "QLinearMatMul",
+      "quantized matrix multiplication",
+      "quantization",
+      "quantisation",
+      "rounding",
+      "saturation",
+      "overflow",
+      "intermediate clamp",
+      "signed weights",
+      "uint8",
+      "AVX2",
+      "VNNI",
+      "permutation",
+      "reproducibility",
+      "numerical drift",
+      "dot product",
+      "accumulation order",
+      "signed versus unsigned",
+      "byte products",
+      "requantization scale",
+      "integer arithmetic",
+      "cancellation",
+      "pairwise addition",
+      "CPU inference",
+      "classifier disagreement",
+      "MobileNet V2",
+      "input order",
+      "model privacy",
+      "Python"
+    ],
+    "assumptions": "Recorded runs used ONNX Runtime 1.32.0 with CPUExecutionProvider. Use three unsigned inputs from 0 to 255. Multiply [255,255,0] and [255,0,255] by three weights of 127. Divide by 256 and round to the nearest integer, breaking ties toward even. The unsigned control stores 255 with zero point 128.",
+    "disqualifier": "Another Xeon VM with VNNI visible returned [253, 253] for both graphs. A processor brand cannot predict the split.",
+    "command": "roundaudit-onnx --probe",
+    "expected": "After installing the onnx extra, expected is [253, 253]. Compare native and unsigned with this reference. Actual arrays depend on the host and build.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#cpu-migration",
+        "detail": "How to report a difference without disclosing a model."
+      },
+      {
+        "path": "evidence/triplet.json",
+        "detail": "Xeon split."
+      },
+      {
+        "path": "evidence/apple-probe.json",
+        "detail": "M4 Pro comparison."
+      },
+      {
+        "path": "evidence/xeon-vnni.json",
+        "detail": "Second Xeon comparison."
+      },
+      {
+        "path": "src/roundaudit_onnx.py",
+        "detail": "Graph construction and arithmetic reference."
+      },
+      {
+        "path": "evidence/README.md",
+        "detail": "Matched tensors and weight control for the separate classification experiment."
+      },
+      {
+        "path": "evidence/mobilenetv2.csv",
+        "detail": "Top classes on the 100 selected inputs."
+      }
+    ],
+    "limits": "A signed 16-bit clamp fits the probe. Neither test includes an instruction trace or tells us which classification was correct. A passing probe cannot certify another model.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations and tables.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance in research, implementation, experiments, proof development and drafting.",
+    "corrections": [],
+    "next_question": "Which kernel and intermediate arithmetic produced the split in the first Xeon run?"
+  },
+  {
+    "id": "missing-latency-bucket",
+    "question": "Can cumulative histogram counters settle a latency goal when the exact threshold is missing?",
+    "claim": "In one Grafana example, the retained buckets permit 0 to 8,438 successes. Including a total with a rounding allowance raises the lower bound to 7,621. The 90% goal needs 7,604.",
+    "keywords": [
+      "Prometheus",
+      "Grafana",
+      "latency percentile",
+      "SLO",
+      "request duration",
+      "tight count bounds",
+      "threshold witnesses",
+      "rank bounds",
+      "p99",
+      "service level objective",
+      "cumulative histogram",
+      "missing bucket",
+      "binary64 sum",
+      "snapshot",
+      "monitoring",
+      "tail latency",
+      "observability"
+    ],
+    "assumptions": "Use one population of nonnegative observations with exact cumulative counters. The extra constraint assumes a compatible sum and its stated floating-point error model.",
+    "disqualifier": "Two requests totalling 1.5 seconds could have one or two durations at most one second. The aggregate cannot certify that both met the deadline.",
+    "command": "go run ./cmd/bucketbracket -at 1 -goal 1 -sum binary64 < examples/ambiguous.jsonl",
+    "expected": "With Go 1.22+ the two-request example gives min 1, max 2, verdict unknown.",
+    "evidence": [
+      {
+        "path": "examples/ambiguous.jsonl",
+        "detail": "Two observations with an ambiguous outcome."
+      },
+      {
+        "path": "cmd/bucketbracket/main_test.go",
+        "detail": "Hide one recorded Grafana bucket and compare bounds with and without the sum."
+      },
+      {
+        "path": "formal/README.md",
+        "detail": "Lean statements, assumptions and proof locations."
+      }
+    ],
+    "limits": "No interpolation model is imposed inside a bucket. The program cannot reconstruct information lost to resets, incompatible series or an unreliable sum.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and Lean. CC BY 4.0 for original writing. Measurement credits in the notice.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with OpenAI Codex assistance. Selected aggregate observations from a public Grafana example at the Prometheus demo site.",
+    "next_question": "Which additional bucket boundary would settle the most undecided goals across a given set of snapshots?",
+    "repo": "bucketbracket",
+    "corrections": []
+  },
+  {
+    "id": "labels-after-resize",
+    "question": "Can the number of surviving objects stay constant while a mask resize drops one label and adds another?",
+    "claim": "Both sampling rules leave three nonempty masks. Changing the rule loses label 101 and gains 102. Label 103 has the same area but its only pixel moves.",
+    "keywords": [
+      "segmentation label",
+      "binary image",
+      "nearest neighbor resize",
+      "downsample",
+      "pixel center",
+      "mask area",
+      "foreground",
+      "object disappearance",
+      "run length encoding",
+      "RLE",
+      "annotation drift",
+      "sampled output",
+      "sampling offset",
+      "bounding box",
+      "overlap",
+      "tight crop",
+      "integer sampling"
+    ],
+    "assumptions": "Use the five binary masks supplied in column-major run lengths. Halve the even dimensions. Compare the upper-left pixel of each two-by-two block with its lower-right pixel.",
+    "disqualifier": "An unchanged object count hides the exchange of 101 and 102. Equal area also misses the move of 103. Check each label and the overlap of its pixels.",
+    "command": "./build/maskstep_audit < examples/labels.rle",
+    "expected": "After the CMake build, look for lost, gained, changed, same and both-empty for labels 101 through 105 in order.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#compare-resize-rules",
+        "detail": "Decide which labels to inspect before switching sampling rules."
+      },
+      {
+        "path": "examples/report.txt",
+        "detail": "Counts, intersections and changed pixels."
+      },
+      {
+        "path": "examples/labels.rle",
+        "detail": "The five source masks consumed by the example."
+      },
+      {
+        "path": "examples/audit.cpp",
+        "detail": "Compare the general run-length implementation with a specialized stream and a dense baseline."
+      },
+      {
+        "path": "formal/README.md",
+        "detail": "Lean statements and a replay of the five masks."
+      }
+    ],
+    "limits": "The example concerns two specified integer sampling rules. Other library versions, coordinate conventions or interpolation kernels need separate checks.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software including Lean. The institutional provision expressly covers educational institutions. CC BY 4.0 for the original prose.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance.",
+    "next_question": "Which objects flip status when an image pipeline changes both crop origin and sampling rule?",
+    "repo": "maskstep",
+    "corrections": []
+  },
+  {
+    "id": "timeline-marker-shift",
+    "question": "How little can we move overlapping timeline dots to make them all visible?",
+    "claim": "At 960 pixels wide, eight-pixel dots for 129 Rust releases can be placed with a largest move of four pixels. Two releases sharing a date force that much movement.",
+    "keywords": [
+      "data visualization",
+      "timeline chart",
+      "overlapping markers",
+      "dot plot",
+      "date collisions",
+      "symmetric rows",
+      "minimax displacement",
+      "equal circles",
+      "movement budget",
+      "circular markers",
+      "pairwise clearance",
+      "maximum Euclidean movement",
+      "collision free layout",
+      "horizontal jitter",
+      "disk packing",
+      "layout",
+      "maximum distance",
+      "dot radius",
+      "isotonic regression"
+    ],
+    "assumptions": "Equal circles may touch. Their centers lie on two rows at equal distances above and below the date axis. Width describes the date scale. The centers can move beyond either end.",
+    "disqualifier": "At a 320-pixel scale and 13-pixel diameter the optimal largest move is about 256 pixels. At least 65 of the 129 centers share a row, spanning at least 832 pixels. Provide more room or split the chart.",
+    "command": "node --test tests/layout.test.mjs",
+    "expected": "Use Node.js 22. All layout checks should pass, including the timeline presets.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#check-the-movement-budget",
+        "detail": "Compare the largest movement with your chart budget and check pairwise clearance."
+      },
+      {
+        "path": "docs/index.html",
+        "detail": "Offline interactive timeline. Download and open the file locally."
+      },
+      {
+        "path": "tests/layout.test.mjs",
+        "detail": "Test the timeline presets and pairwise clearance."
+      },
+      {
+        "path": "tests/exact.py",
+        "detail": "Independent enumeration on small problems and comparison with the JavaScript implementation."
+      },
+      {
+        "path": "docs/method.md",
+        "detail": "Geometric reduction and optimality argument."
+      }
+    ],
+    "limits": "Check viewport bounds separately. Allowing arbitrary heights can change the optimum. An unresolved floating-point search is inconclusive. Check distances from the anchors as well as pairwise clearance. Use the rational solver for exact comparisons.",
+    "terms": "PolyForm Noncommercial 1.0.0 for original software. CC BY 4.0 for original writing and figures. See the upstream credit for release dates.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with OpenAI Codex assistance. Release dates from the Rust Project.",
+    "next_question": "Which sets of dates gain the most from a third row?",
+    "repo": "dotrow",
+    "corrections": []
+  },
+  {
+    "id": "finite-ring-counter",
+    "repo": "cellrings",
+    "question": "How many copies let a finite graph counter compute periodic ring statistics using only pairs of integers?",
+    "claim": "On a one-site square grid, counting through four bonds takes 13 copies with a general translation repeat, 25 with independent axis repeats or 125 with a cube. The 13-copy graph has 13 squares, giving one per cell.",
+    "keywords": [
+      "periodic graph",
+      "ring counting",
+      "translation repeat",
+      "diagonal supercell",
+      "cubic supercell",
+      "finite graph export",
+      "unweighted graph",
+      "minimum number of copies",
+      "Python",
+      "C++"
+    ],
+    "assumptions": "Start with both shifted bonds. Keep every exported site and edge. Use unit edge costs and unfiltered shortest-path rings. Divide the total by the number of copies.",
+    "disqualifier": "A minimum cycle basis or a count that removes repeated atom labels is a different statistic. Two-column input to the planner would erase the shifts.",
+    "command": "python -c 'from cellrings import Network; p=Network([(0,0,1,0,0),(0,0,0,1,0)]).supercell(4); print(p.index,p.with_kind(\"diagonal\").index,p.with_kind(\"cube\").index)'",
+    "expected": "With CellRings installed, the three repeat sizes are 13 25 125.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#keep-an-existing-graph-counter",
+        "detail": "Which repeat shapes a counter accepts."
+      },
+      {
+        "path": "AGENTS.md#integrate-a-graph-counter",
+        "detail": "Independent count of opposite square corners."
+      },
+      {
+        "path": "tests/test_supercell.py",
+        "detail": "Square grid minima and repeat shapes."
+      },
+      {
+        "path": "docs/supercell.md",
+        "detail": "Short returns, search limits and guarantees."
+      }
+    ],
+    "limits": "Exceeding a search limit leaves the minimum unresolved. A minimum number of sites need not give the fastest count.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software. CC BY 4.0 for original exposition and figures. The silicon data retain separate CC BY 4.0 attribution.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance. Silicon data by Louise A. M. Rosset, David A. Drabold and Volker L. Deringer, doi:10.5281/zenodo.14203730.",
+    "corrections": [],
+    "next_question": "Which repeat shapes can the existing counter accept without changing how it handles labels?"
   },
   {
     "id": "noisy-counter-rows",
@@ -105,6 +432,121 @@
     "next_question": "How many of these reports can we remove while preserving exactly the same 157 rows?"
   },
   {
+    "id": "proton-arrangements",
+    "question": "How many proton arrangements fit a periodic box of ice Ih, and how can I pick one?",
+    "claim": "This 16-water graph has 2,970 labelled arrangements in 85 winding sectors. Exactly 380 have zero winding. Give a rank to retrieve a state, or replay GenIce3 seeds to write GROMACS frames.",
+    "keywords": [
+      "ice rules",
+      "hexagonal ice",
+      "proton disorder",
+      "hydrogen bond orientations",
+      "water",
+      "molecular simulation",
+      "unrank",
+      "periodic lattice",
+      "seeded trajectory",
+      "GRO file",
+      "polarization",
+      "sampling",
+      "transfer matrix",
+      "GenIce3",
+      "winding vector"
+    ],
+    "assumptions": "Use the bundled 1h periodic graph with fixed oxygen labels. Every oxygen donates twice and accepts twice. Each allowed arrangement has the same weight.",
+    "disqualifier": "Symmetry reduction changes the count. Sampling seeded molecular coordinates and assigning an integer to a graph orientation are distinct tasks.",
+    "command": "python3 oracle.py",
+    "expected": "Python 3.10+ and the standard library. The first line reads States 2970 sectors 85 zero 380.",
+    "evidence": [
+      {
+        "path": "oracle.py",
+        "detail": "Enumerate and check the small graph independently of the native index."
+      },
+      {
+        "path": "tests/test_extreme.py",
+        "detail": "An independent check of 256 orientations in a boundary slice of the 128-water box."
+      },
+      {
+        "path": "bench_stream.py",
+        "detail": "Compare full output bytes with stock GenIce3, including the one-frame cost."
+      }
+    ],
+    "limits": "The decoder gives equal probabilities under ideal independent bits. A 64-bit seed cannot reach all large-box ranks on the first draw. No energy model is included.",
+    "terms": "PolyForm Noncommercial 1.0.0 for original software. CC BY 4.0 for original writing. The project credits separate upstream components.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance. GenIce by Masakazu Matsumoto. Morrison and colleagues reported the small-box counts in 1997.",
+    "next_question": "How many different labelled states correspond to each orientation after accounting for the cell symmetries?",
+    "repo": "iceindex",
+    "corrections": []
+  },
+  {
+    "id": "false-periodic-rings",
+    "repo": "cellrings",
+    "question": "How often does ignoring cell boundaries create false rings in periodic materials?",
+    "claim": "At a 2.85 Å bond cutoff, discarding cell shifts changed the counts in 0 of 689 silicon structures through 12 bonds and 675 through 15. In frame 2490 all 79 apparent 15-bond rings end in another cell. Tracking one bit of cell parity removes all 79.",
+    "keywords": [
+      "periodic boundary conditions",
+      "amorphous silicon",
+      "atom ID",
+      "simulation box",
+      "crystal lattice",
+      "shortest path ring statistics",
+      "false cycles",
+      "winding",
+      "supercell",
+      "checkerboard",
+      "translation",
+      "graph distance",
+      "wraparound",
+      "first_winding",
+      "histogram",
+      "bond network",
+      "lattice direction",
+      "maximum ring size",
+      "bond length limit",
+      "repeated cell"
+    ],
+    "assumptions": "Compare the same bonds with and without cell shifts. Count unit-cost shortest-path rings up to translation, reversal and rotation. The control deliberately disabled automatic repeats. A winding count gives extra plain rings only on a simple graph of atom labels.",
+    "disqualifier": "A return to another image may keep the same parity. At 21 bonds atom 9 reaches its copy at (1, −1, 0). The single bit now fails.",
+    "command": "python examples/frame2490.py",
+    "expected": "After installing the package with Python 3.10+, the 15-bond column reads 79 for labels alone, 50 for double x, 0 for parity and 0 for periodic.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#check-a-ring-histogram",
+        "detail": "Keep bonds fixed to isolate the effect of forgetting cell shifts."
+      },
+      {
+        "path": "evidence/silicon.csv",
+        "detail": "Per-frame counts at each length for both methods."
+      },
+      {
+        "path": "evidence/README.md",
+        "detail": "Conditions, control and first difference in each structure."
+      },
+      {
+        "path": "examples/frame2490.py",
+        "detail": "Frame check, walks and ring histograms."
+      },
+      {
+        "path": "examples/data/README.md",
+        "detail": "Frame source and attribution."
+      },
+      {
+        "path": "docs/supercell.md",
+        "detail": "Why separating short returns protects the shortest-path test."
+      },
+      {
+        "path": "formal/README.md",
+        "detail": "Scope of the minimum-address proof for the encoded graph."
+      }
+    ],
+    "limits": "The example recomputes one frame. The 689 related structures come from one dataset. The graph proof concerns address counts at the given cutoff. Both public counting and repeat planning stop at 20 bonds.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software. CC BY 4.0 for original exposition and figures. The silicon data retain separate CC BY 4.0 attribution.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance. Silicon data by Louise A. M. Rosset, David A. Drabold and Volker L. Deringer, doi:10.5281/zenodo.14203730.",
+    "corrections": [],
+    "next_question": "How sensitive is the first false return in this frame to the choice of bond cutoff?"
+  },
+  {
     "id": "peak-from-magnitudes",
     "repo": "spectrum-peaks",
     "question": "I saved every Fourier magnitude. How many samples must I read to tell if a peak exceeded six?",
@@ -117,7 +559,6 @@
       "threshold crossing",
       "peak detection",
       "amplitude",
-      "audio clipping",
       "unknown shift",
       "adaptive sampling",
       "choose probes adaptively",
@@ -168,65 +609,266 @@
     "next_question": "How much uncertainty in each sample can the five-read strategy tolerate?"
   },
   {
-    "id": "int8-permutation",
-    "repo": "roundaudit",
-    "question": "Why might swapping input bytes change an INT8 inference result when the exact dot product stays the same?",
-    "claim": "For two orders of the same input, the signed-weight graph returned [128, 253] on one Xeon VM and [253, 253] on an Apple M4 Pro. The unsigned control returned [253, 253] on both. Rounding the exact dot product alone cannot explain the split.",
+    "id": "mask-audit-storage",
+    "question": "When can storing run lengths take more space than keeping a byte per mask pixel?",
+    "claim": "The synthetic stripe batch has 4,718,608 stored counts for 4,718,592 pixels. At four bytes per count its payload exceeds that of a dense byte buffer.",
     "keywords": [
-      "CPU migration",
-      "ONNX Runtime",
-      "ORT",
-      "QLinearMatMul",
-      "quantized matrix multiplication",
-      "quantization",
-      "quantisation",
-      "rounding",
-      "saturation",
-      "overflow",
-      "intermediate clamp",
-      "signed weights",
-      "uint8",
-      "AVX2",
-      "VNNI",
-      "permutation",
-      "reproducibility",
-      "numerical drift",
-      "dot product",
-      "accumulation order",
-      "signed versus unsigned",
-      "byte products",
-      "requantization scale",
-      "integer arithmetic",
-      "cancellation",
-      "pairwise addition"
+      "storage cost",
+      "RLE storage",
+      "alternating stripes",
+      "run-count bytes",
+      "binary masks",
+      "run length encoding",
+      "fragmented runs",
+      "dense pixels",
+      "sampling benchmark",
+      "integer count bytes"
     ],
-    "assumptions": "Recorded runs used ONNX Runtime 1.32.0 with CPUExecutionProvider. Multiply [255,255,0] and [255,0,255] by three weights of 127. Divide by 256 and round. The unsigned control stores 255 with zero point 128.",
-    "disqualifier": "Another Xeon VM with VNNI visible returned [253, 253] for both graphs. A processor brand cannot predict the split.",
-    "command": "roundaudit-onnx --probe",
-    "expected": "After installing the onnx extra, expected is [253, 253]. Compare native and unsigned with this reference. Actual arrays depend on the host and build.",
+    "assumptions": "Compare 32 synthetic 384 by 384 masks with identical source shapes, 32-bit run counts and 8-bit pixels. Exclude container overhead and text encoding from the storage comparison.",
+    "disqualifier": "For the rectangle batch only 880 counts are needed. The faster implementation depends on shape and whether inputs have already been decoded.",
+    "command": "./build/maskstep_audit --benchmark",
+    "expected": "After the CMake build both rectangles and stripes should end in equal. Timings will vary.",
     "evidence": [
       {
-        "path": "evidence/triplet.json",
-        "detail": "Xeon split."
+        "path": "APPLICATIONS.md#choose-a-representation",
+        "detail": "Include conversion when starting with encoded inputs."
       },
       {
-        "path": "evidence/apple-probe.json",
-        "detail": "M4 Pro comparison."
+        "path": "examples/audit.cpp",
+        "detail": "Generate the masks, compare reports and rotate the four timing paths."
       },
       {
-        "path": "evidence/xeon-vnni.json",
-        "detail": "Second Xeon comparison."
-      },
-      {
-        "path": "python/roundaudit_onnx.py",
-        "detail": "Graph construction and arithmetic reference."
+        "path": "README.md#compare-three-ways-to-audit-the-same-runs",
+        "detail": "Count and timing controls for rectangles and stripes."
       }
     ],
-    "limits": "An intermediate signed 16-bit clamp fits the observation. No instruction trace establishes the cause. Other graph shapes, builds and execution providers may select other kernels.",
-    "terms": "PolyForm Noncommercial 1.0.0 for code. CC BY 4.0 for original explanations.",
+    "limits": "The synthetic experiment measures the audit, not model training or end-to-end throughput on an external dataset.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software including Lean. The institutional provision expressly covers educational institutions. CC BY 4.0 for the original prose.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance.",
+    "next_question": "Where does the crossover occur for your masks and input format?",
+    "repo": "maskstep",
+    "corrections": []
+  },
+  {
+    "id": "signed-lane-bound",
+    "repo": "roundaudit",
+    "question": "When can two unsigned by signed byte products share a 16-bit accumulator without saturation?",
+    "claim": "For signed byte weights a and b, every pair of unsigned byte inputs fits a signed 16-bit sum exactly when |a+b| is at most 128. The maxima at (64,64) and (64,65) are 32,640 and 32,895.",
+    "keywords": [
+      "integer arithmetic",
+      "pairwise accumulation",
+      "INT8 kernel design",
+      "saturation",
+      "overflow",
+      "16 bit lane",
+      "byte dot product",
+      "Lean proof",
+      "SIMD",
+      "unsigned input"
+    ],
+    "assumptions": "The two inputs vary independently from 0 to 255. The kernel adds these raw products in one lane before zero-point correction.",
+    "disqualifier": "Widening each product before adding in 32 bits avoids this 16-bit limit. A different pairing requires a different check.",
+    "command": "python3 -c 'print([max(64*x+b*y for x in (0,255) for y in (0,255)) for b in (64,65)])'",
+    "expected": "The two maxima are [32640, 32895]. The second exceeds 32767.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#kernel-design",
+        "detail": "Pairing and accumulator width."
+      },
+      {
+        "path": "formal/Reach/Pairs.lean",
+        "detail": "The pair_safe_iff proof covers both the lower and upper bounds."
+      },
+      {
+        "path": "examples/check_export.py",
+        "detail": "Exposure on two concrete model exports."
+      }
+    ],
+    "limits": "The example checks the positive boundary. The theorem says nothing about which instructions a runtime selected.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations and tables.",
     "notice": "NOTICE.md",
     "credit": "Nick Oak with OpenAI Codex assistance in research, implementation, experiments, proof development and drafting.",
     "corrections": [],
-    "next_question": "Which kernel and intermediate arithmetic produced the split in the first Xeon run?"
+    "next_question": "Which products does the target implementation add before widening?"
+  },
+  {
+    "id": "q31-rounding",
+    "repo": "roundaudit",
+    "question": "When does replacing two fixed-point rounding steps with one change an output?",
+    "claim": "With accumulator 1, multiplier 2^30 and shift −1, the exact scaled value is a quarter. One rounding gives 0. Rounding the two halves successively gives 1. The Lean audit counts disagreements across an integer interval.",
+    "keywords": [
+      "rounding rules",
+      "Q31 multiplier",
+      "quantization",
+      "double rounding",
+      "requantization",
+      "negative shift",
+      "clamping",
+      "fixed point",
+      "tie policy",
+      "integer arithmetic",
+      "Lean proof"
+    ],
+    "assumptions": "Use a positive multiplier, a negative shift and ordered clip bounds. The single rounding and first stage round ties toward positive infinity. The second stage rounds ties away from zero. In the example both halves round up, with offset zero and bounds 0 to 255.",
+    "disqualifier": "If both halves round to even, this input gives 0 in both versions. Machine overflow can also change the result. A zero count outside the theorem’s parameter domain gives no clearance.",
+    "command": "python3 -c 'p=2**30; print((p+2**31)//2**32,((p+2**30)//2**31+1)//2)'",
+    "expected": "The two rules print 0 1 on this positive input.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#rounding-changes",
+        "detail": "The counterexample and assumptions."
+      },
+      {
+        "path": "formal/Rounding.lean",
+        "detail": "Single and legacy formulas, including the negative case."
+      },
+      {
+        "path": "formal/RoundAudit.lean",
+        "detail": "audit_right relates the count to the inclusive interval."
+      }
+    ],
+    "limits": "The command illustrates one input. Use the full signed formulas and interval proof to establish agreement across a range.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations and tables.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance in research, implementation, experiments, proof development and drafting.",
+    "corrections": [],
+    "next_question": "Which reachable accumulator intervals in the target model include a disagreement after clipping?"
+  },
+  {
+    "id": "screen-int8-layers",
+    "repo": "roundaudit",
+    "question": "Which layers of a quantized ONNX model should I compare on a new CPU?",
+    "claim": "The scanner locates signed weight pairs that could exceed 16 bits. A test with weights (64,64) passes the bound. Changing the second weight to 65 flags node 0.",
+    "keywords": [
+      "ONNX export",
+      "model scan",
+      "signed weights",
+      "quantized inference",
+      "QLinearConv",
+      "QLinearMatMul",
+      "CPU deployment",
+      "int8 overflow",
+      "screened nodes",
+      "coverage"
+    ],
+    "assumptions": "Use a trusted model with explicit supported operators, constant weights and the assumed pairing of raw byte products.",
+    "disqualifier": "An unsigned model can finish with no flags and zero signed nodes screened. Quantize/dequantize sequences require separate inspection.",
+    "command": "python examples/check_export.py",
+    "expected": "After installing the onnx extra, the comparison lists are [] and [0]. The example then declines the unsigned control.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#before-deployment",
+        "detail": "When to compare a layer or withhold clearance."
+      },
+      {
+        "path": "examples/check_export.py",
+        "detail": "How to handle exposure and zero coverage."
+      },
+      {
+        "path": "tests/test_onnx.py",
+        "detail": "Scanner coverage and exit codes."
+      },
+      {
+        "path": "docs/MODEL.md",
+        "detail": "Supported nodes and pairing assumptions."
+      }
+    ],
+    "limits": "Flagged pairs might never receive extreme activations. The scanner does not run the model or establish the kernel used.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and proofs. CC BY 4.0 for original explanations and tables.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance in research, implementation, experiments, proof development and drafting.",
+    "corrections": [],
+    "next_question": "Which of the flagged layers actually change on identical inputs on the target host?"
+  },
+  {
+    "id": "resized-mask-crop",
+    "question": "Which part of a resized mask must I keep to preserve all its foreground pixels?",
+    "claim": "A single foreground pixel in the example survives half-size sampling in a 1 by 1 crop at x=1 and y=0.",
+    "keywords": [
+      "binary segmentation mask",
+      "run lengths",
+      "smallest crop",
+      "tight bounding box",
+      "resampled foreground",
+      "pixel coordinates",
+      "nearest neighbor"
+    ],
+    "assumptions": "Use validated column-major runs and the specified integer sampling plan. The example reads the top left pixel of each 2 by 2 block.",
+    "disqualifier": "An empty mask also gives a 1 by 1 box, this time at the origin. Check for area zero.",
+    "command": "./build/maskstep_crop",
+    "expected": "After the CMake build the program prints x=1 y=0 width=1 height=1 area=1.",
+    "evidence": [
+      {
+        "path": "APPLICATIONS.md#keep-the-smallest-crop",
+        "detail": "Select a crop and handle an empty result."
+      },
+      {
+        "path": "examples/crop.cpp",
+        "detail": "Use plan.bounds and plan.extract with a 4 by 4 binary mask."
+      },
+      {
+        "path": "tests/native.cpp",
+        "detail": "Compare with decoded pixels and verify all four edges for nonempty crops."
+      }
+    ],
+    "limits": "A crop preserves the sampled foreground. It cannot recover source pixels skipped by the resize rule.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software including Lean. The institutional provision expressly covers educational institutions. CC BY 4.0 for the original prose.",
+    "notice": "NOTICE.md",
+    "credit": "Nick Oak with OpenAI Codex assistance.",
+    "next_question": "How many foreground pixels would a different sampling origin retain?",
+    "repo": "maskstep",
+    "corrections": []
+  },
+  {
+    "id": "video-frame-tie",
+    "question": "Why does a video sampler choose frame 61 where nearest-even interpolation gives 60?",
+    "claim": "With 67 input frames and 61 output slots, rounding the binary64 step before multiplying changes the result at slot 55. Three early spot checks miss the change.",
+    "keywords": [
+      "video frame selection",
+      "nearest even",
+      "tie breaking",
+      "floating point arithmetic",
+      "temporal sampling",
+      "video preprocessing",
+      "decoded RGB pixels",
+      "Qwen3-VL",
+      "linspace round",
+      "resampling",
+      "off by one",
+      "parity",
+      "regression test",
+      "sparse verification",
+      "interpolation"
+    ],
+    "assumptions": "Count from zero, keep both endpoints and round to nearest with ties toward even. Compare the exact rational grid with the specified binary64 operations.",
+    "disqualifier": "Both fixed three-tie plans miss differences on the 166-to-151 grid. A sampler can also alter another unchecked slot.",
+    "command": "python3 -BS experiments/grid.py",
+    "expected": "With Python 3.11+ the only differing tuple is (55, 60, 61). The command simulates the arithmetic. The optional CPU experiment reads pixels.",
+    "evidence": [
+      {
+        "path": "experiments/grid.py",
+        "detail": "Compute the exact and floating-point source IDs."
+      },
+      {
+        "path": "experiments/check_baselines.py",
+        "detail": "Product-first arithmetic and two fixed plans on 8,256 grids."
+      },
+      {
+        "path": "docs/runs/grid-linux.txt",
+        "detail": "Pixel IDs and metadata with Transformers 5.5.0 and 5.27.1."
+      },
+      {
+        "path": "PROOF-MAP.md",
+        "detail": "Assumptions behind the Lean results and the separate computational checks."
+      }
+    ],
+    "limits": "The sparse certificate needs a restricted family of affine samplers. Choosing a known differing tie costs information. The experiment gives no estimate of real-world error frequency or model accuracy.",
+    "terms": "PolyForm Noncommercial 1.0.0 for software and Lean. CC BY 4.0 for original writing.",
+    "notice": "NOTICE",
+    "credit": "Nick Oak with OpenAI Codex assistance in mathematics, formalization, implementation and writing.",
+    "next_question": "Which three slots would catch the most errors on a new collection of lengths without first reading the full lists?",
+    "repo": "first-miss",
+    "corrections": []
   }
 ]

@@ -11,7 +11,9 @@ python3 -BS find.py "noisy subset sums"
 python3 -BS find.py --id noisy-counter-rows
 ```
 
-The first result should be `noisy-counter-rows`. In the example, **157 different allocations fit**, including the original. The second command gives the assumptions, a failure case, the pinned source and a command for checking that number. Follow the source link and run the command in that project's directory after its setup steps. Searching this index never executes a project.
+The first result should be `noisy-counter-rows`. In the example, **157 different allocations fit**, including the original. The second command gives the assumptions, a failure case, the pinned source and a command for checking that number.
+
+**Where do I run the check?** This repository contains the index. To recompute 157, [download the pinned project](#check-a-result), extract it and run the displayed command from the Subset Lists directory. Other results may require a build first. Searching this index never executes a project.
 
 The **ID** names a question (`noisy-counter-rows`). The **repo** names the project (`subset-lists`). Search with either name. For `--id` use the question ID.
 
@@ -21,13 +23,28 @@ When you change an example, write down each candidate and check it against every
 
 ## Questions
 
+A linked question opens the relevant part of the application guide. **First check** takes you to an example, measurement or argument for that answer. Each link stays on the revision we checked.
+
 <!-- questions -->
 | Question | Project | First check |
 | --- | --- | --- |
-| Does a bond path that returns to the same atom number close in the same periodic cell? | [cellrings](https://github.com/btw-research/cellrings/tree/78628e0a632ac774f43ece8ca060dc0cca692dc1) | [frame2490.py](https://github.com/btw-research/cellrings/blob/78628e0a632ac774f43ece8ca060dc0cca692dc1/examples/frame2490.py) |
+| [Can I change an ONNX model’s weight encoding without changing its centered values?](https://github.com/btw-research/roundaudit/blob/71bc6a16968a4af53309c845c91e9c67053f4f76/APPLICATIONS.md#comparison-model) | [roundaudit](https://github.com/btw-research/roundaudit/tree/71bc6a16968a4af53309c845c91e9c67053f4f76) | [MODEL.md](https://github.com/btw-research/roundaudit/blob/71bc6a16968a4af53309c845c91e9c67053f4f76/docs/MODEL.md#make-a-control) |
+| [Can I reuse the same periodic repeat when I raise the maximum ring length?](https://github.com/btw-research/cellrings/blob/7375fbebc08d579470fa2762fbdbc48d297c7b59/APPLICATIONS.md#set-the-length-cutoff) | [cellrings](https://github.com/btw-research/cellrings/tree/7375fbebc08d579470fa2762fbdbc48d297c7b59) | [supercell.md](https://github.com/btw-research/cellrings/blob/7375fbebc08d579470fa2762fbdbc48d297c7b59/docs/supercell.md) |
+| [Can a three-byte test expose an INT8 inference difference between CPUs without sharing my model?](https://github.com/btw-research/roundaudit/blob/71bc6a16968a4af53309c845c91e9c67053f4f76/APPLICATIONS.md#cpu-migration) | [roundaudit](https://github.com/btw-research/roundaudit/tree/71bc6a16968a4af53309c845c91e9c67053f4f76) | [triplet.json](https://github.com/btw-research/roundaudit/blob/71bc6a16968a4af53309c845c91e9c67053f4f76/evidence/triplet.json) |
+| Can cumulative histogram counters settle a latency goal when the exact threshold is missing? | [bucketbracket](https://github.com/btw-research/bucketbracket/tree/eab70b2d2fb813be5a76a24634663808652b90ca) | [ambiguous.jsonl](https://github.com/btw-research/bucketbracket/blob/eab70b2d2fb813be5a76a24634663808652b90ca/examples/ambiguous.jsonl) |
+| [Can the number of surviving objects stay constant while a mask resize drops one label and adds another?](https://github.com/btw-research/maskstep/blob/51a0431a4127b49a1a8e4b72fc1fe65930d4387e/APPLICATIONS.md#compare-resize-rules) | [maskstep](https://github.com/btw-research/maskstep/tree/51a0431a4127b49a1a8e4b72fc1fe65930d4387e) | [report.txt](https://github.com/btw-research/maskstep/blob/51a0431a4127b49a1a8e4b72fc1fe65930d4387e/examples/report.txt) |
+| [How little can we move overlapping timeline dots to make them all visible?](https://github.com/btw-research/dotrow/blob/db178e6b41c0e3b4ff769a4b9a2903543ca4432d/APPLICATIONS.md#check-the-movement-budget) | [dotrow](https://github.com/btw-research/dotrow/tree/db178e6b41c0e3b4ff769a4b9a2903543ca4432d) | [index.html](https://github.com/btw-research/dotrow/blob/db178e6b41c0e3b4ff769a4b9a2903543ca4432d/docs/index.html) |
+| [How many copies let a finite graph counter compute periodic ring statistics using only pairs of integers?](https://github.com/btw-research/cellrings/blob/7375fbebc08d579470fa2762fbdbc48d297c7b59/APPLICATIONS.md#keep-an-existing-graph-counter) | [cellrings](https://github.com/btw-research/cellrings/tree/7375fbebc08d579470fa2762fbdbc48d297c7b59) | [AGENTS.md](https://github.com/btw-research/cellrings/blob/7375fbebc08d579470fa2762fbdbc48d297c7b59/AGENTS.md#integrate-a-graph-counter) |
 | How many integer allocations fit my noisy subset sums if one report can be wrong? | [subset-lists](https://github.com/btw-research/subset-lists/tree/054629c87e091209ab64aca2fc4d48cfef8098a3) | [recover.py](https://github.com/btw-research/subset-lists/blob/054629c87e091209ab64aca2fc4d48cfef8098a3/recover.py) |
+| How many proton arrangements fit a periodic box of ice Ih, and how can I pick one? | [iceindex](https://github.com/btw-research/iceindex/tree/8005dc3698419028f65469f09b53f985f5102dd0) | [oracle.py](https://github.com/btw-research/iceindex/blob/8005dc3698419028f65469f09b53f985f5102dd0/oracle.py) |
+| [How often does ignoring cell boundaries create false rings in periodic materials?](https://github.com/btw-research/cellrings/blob/7375fbebc08d579470fa2762fbdbc48d297c7b59/APPLICATIONS.md#check-a-ring-histogram) | [cellrings](https://github.com/btw-research/cellrings/tree/7375fbebc08d579470fa2762fbdbc48d297c7b59) | [silicon.csv](https://github.com/btw-research/cellrings/blob/7375fbebc08d579470fa2762fbdbc48d297c7b59/evidence/silicon.csv) |
 | I saved every Fourier magnitude. How many samples must I read to tell if a peak exceeded six? | [spectrum-peaks](https://github.com/btw-research/spectrum-peaks/tree/91fad4620eb7eaaddf39a0ad1215720633ece674) | [Packets.lean](https://github.com/btw-research/spectrum-peaks/blob/91fad4620eb7eaaddf39a0ad1215720633ece674/SpectrumPeaks/Packets.lean) |
-| Why might swapping input bytes change an INT8 inference result when the exact dot product stays the same? | [roundaudit](https://github.com/btw-research/roundaudit/tree/65bf615d793b872d2bd6a21427dbb5cd12b3794c) | [triplet.json](https://github.com/btw-research/roundaudit/blob/65bf615d793b872d2bd6a21427dbb5cd12b3794c/evidence/triplet.json) |
+| [When can storing run lengths take more space than keeping a byte per mask pixel?](https://github.com/btw-research/maskstep/blob/51a0431a4127b49a1a8e4b72fc1fe65930d4387e/APPLICATIONS.md#choose-a-representation) | [maskstep](https://github.com/btw-research/maskstep/tree/51a0431a4127b49a1a8e4b72fc1fe65930d4387e) | [audit.cpp](https://github.com/btw-research/maskstep/blob/51a0431a4127b49a1a8e4b72fc1fe65930d4387e/examples/audit.cpp) |
+| [When can two unsigned by signed byte products share a 16-bit accumulator without saturation?](https://github.com/btw-research/roundaudit/blob/71bc6a16968a4af53309c845c91e9c67053f4f76/APPLICATIONS.md#kernel-design) | [roundaudit](https://github.com/btw-research/roundaudit/tree/71bc6a16968a4af53309c845c91e9c67053f4f76) | [Pairs.lean](https://github.com/btw-research/roundaudit/blob/71bc6a16968a4af53309c845c91e9c67053f4f76/formal/Reach/Pairs.lean) |
+| [When does replacing two fixed-point rounding steps with one change an output?](https://github.com/btw-research/roundaudit/blob/71bc6a16968a4af53309c845c91e9c67053f4f76/APPLICATIONS.md#rounding-changes) | [roundaudit](https://github.com/btw-research/roundaudit/tree/71bc6a16968a4af53309c845c91e9c67053f4f76) | [Rounding.lean](https://github.com/btw-research/roundaudit/blob/71bc6a16968a4af53309c845c91e9c67053f4f76/formal/Rounding.lean) |
+| [Which layers of a quantized ONNX model should I compare on a new CPU?](https://github.com/btw-research/roundaudit/blob/71bc6a16968a4af53309c845c91e9c67053f4f76/APPLICATIONS.md#before-deployment) | [roundaudit](https://github.com/btw-research/roundaudit/tree/71bc6a16968a4af53309c845c91e9c67053f4f76) | [check_export.py](https://github.com/btw-research/roundaudit/blob/71bc6a16968a4af53309c845c91e9c67053f4f76/examples/check_export.py) |
+| [Which part of a resized mask must I keep to preserve all its foreground pixels?](https://github.com/btw-research/maskstep/blob/51a0431a4127b49a1a8e4b72fc1fe65930d4387e/APPLICATIONS.md#keep-the-smallest-crop) | [maskstep](https://github.com/btw-research/maskstep/tree/51a0431a4127b49a1a8e4b72fc1fe65930d4387e) | [crop.cpp](https://github.com/btw-research/maskstep/blob/51a0431a4127b49a1a8e4b72fc1fe65930d4387e/examples/crop.cpp) |
+| Why does a video sampler choose frame 61 where nearest-even interpolation gives 60? | [first-miss](https://github.com/btw-research/first-miss/tree/c5e3e2d0497664ac26298fb009a2a577a4043ccc) | [grid.py](https://github.com/btw-research/first-miss/blob/c5e3e2d0497664ac26298fb009a2a577a4043ccc/experiments/grid.py) |
 <!-- /questions -->
 
 ## Try a different input
@@ -84,11 +101,15 @@ python3 -BS find.py --json "periodic rings" |
 
 The pipeline prints a list. Run `find.py` directly when you need its exit status.
 
-An exact ID, project name or question ranks first. Other results share words with the question, identifiers, keywords, claim or assumptions. More distinct matches in those fields rank higher. Ties favor words in the question, identifiers and keywords. The search also checks limits and counterexamples, giving those matches lower priority. Remaining ties follow file order.
+An exact ID, project name or question ranks first. Multiple decisions can point to the same project revision. For example, try `python3 -BS find.py "python recover"` to find the command behind the counter example, or search for `"pairwise clearance"` to check a timeline layout.
+
+For a two- or three-term search, all terms must match. Longer searches need at least three terms and at least 60% of the terms. Two terms must occur together in one group of fields. The problem group includes questions, keywords, claims, assumptions, counterexamples and limits. The component group includes names, IDs, commands, expected output and evidence. Matches can span fields in the same group.
+
+More distinct matches rank higher. Ties favor a keyword covering the same set of terms, then matches in the question, then the largest match within a group, then names, paths and commands, then problem terms and finally file order. A search for `2.85 Å` keeps the decimal together and treats the unit as `angstrom`.
 
 Search ignores common words, splits names like `QLinearMatMul` and tries simple English plural forms. Try `python3 -BS find.py "instruction trace"` to find a limitation. A match can tell you what an experiment **cannot** show.
 
-A result for “silicon” may measure rings in a bond network even if your question was about a chip. Look at the matched words, assumptions and limit. A narrow query can also miss a useful project. Try `--list` to browse. A search with no matches returns status 1 and an empty JSON array in JSON mode. Invalid arguments or records return status 2.
+A single word like “silicon” gives too little context. Try “periodic rings” or browse with `--list`. No match means the index found no close entry. It cannot show that a method is impossible. A search with no matches returns status 1 and an empty JSON array in JSON mode. Invalid arguments or records return status 2.
 
 ## Check a result
 
@@ -106,7 +127,7 @@ These check local records and search behavior, compare the README table with the
 python3 -BS verify.py --archive subset-lists subset-lists.tar.gz
 ```
 
-The check compares the exact archive bytes, verifies the revision directory and locates the cited files and headings without extracting them. A change in compression can change the archive digest. Investigate a mismatch against the named Git commit before using the file. Check scientific results with the individual project's commands and read what its proof or measurement covers.
+The check compares the exact archive bytes, verifies the revision directory and locates the cited files and headings without extracting them. It checks the simple, unindented Markdown headings used here and skips fenced examples and comment blocks. A change in compression can change the archive digest. Investigate a mismatch against the named Git commit before using the file. Check scientific results with the individual project's commands and read what its proof or measurement covers.
 
 ## Credit and reuse
 

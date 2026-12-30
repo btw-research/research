@@ -22,16 +22,41 @@ def check_index(rows, text=None):
         raise ValueError("README archive example must point to the recorded Subset Lists revision")
 
 
+def headings(text):
+    """Recognize simple ATX headings used in these records, excluding examples."""
+    fence = None
+    comment = False
+    for line in text.splitlines():
+        if fence:
+            if re.fullmatch(r" {0,3}" + fence[0] + "{" + str(len(fence)) + r",}[ \t]*", line):
+                fence = None
+            continue
+        if comment:
+            comment = "-->" not in line
+            continue
+        marker = re.match(r" {0,3}(?:(?:[-*+]|[0-9]+[.)])[ \t]+)?(`{3,}|~{3,})", line)
+        if marker:
+            fence = marker[1]
+            continue
+        if "<!--" in line:
+            comment = "-->" not in line.split("<!--", 1)[1]
+            continue
+        # The catalogue cites column-one headings only. Indented lines
+        # include examples nested under lists, even inside fenced blocks.
+        title = re.fullmatch(r"#{1,6}[ \t]+(.+)", line)
+        if title:
+            yield re.sub(r"[ \t]+#+[ \t]*$", "", title[1]).strip()
+
+
 def check_anchor(name, anchor, content):
     if re.fullmatch(r"L[0-9]+(-L[0-9]+)?", anchor):
         lines = list(map(int, re.findall("[0-9]+", anchor)))
         if 1 <= lines[0] <= lines[-1] <= len(content.splitlines()):
             return
     elif name.endswith(".md"):
-        headings = re.findall(r"^#{1,6}\s+(.+)$", content.decode("utf-8"), re.M)
         # Records use simple, unique headings for these fragments.
         ids = [re.sub(r"[^\w\s-]", "", h.lower()).strip().replace(" ", "-")
-               for h in headings]
+               for h in headings(content.decode("utf-8"))]
         if ids.count(anchor) == 1:
             return
     raise ValueError(f"unresolved or ambiguous reference {name}#{anchor}")

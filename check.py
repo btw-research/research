@@ -35,6 +35,10 @@ class Catalogue(unittest.TestCase):
         self.assertEqual(set(find.words("sample queries boxes")), set(find.words("samples query box")))
         self.assertIn("winding", set(find.words("first_winding")))
         self.assertIn("linear", set(find.words("QLinearMatMul")))
+        self.assertNotIn("c", set(find.words("C++ proof")))
+        self.assertIn("cpp", set(find.words("C++")))
+        self.assertEqual(find.search(self.rows, "nearest-even interpolation")[0]["repo"],
+                         "first-miss")
         row = dict(self.rows[0], id="the")
         self.assertEqual(find.search([row], "THE")[0]["id"], "the")
 
@@ -53,6 +57,40 @@ class Catalogue(unittest.TestCase):
                             ("instruction trace", "roundaudit")]:
             with self.subTest(query=query):
                 self.assertEqual(find.search(self.rows, query)[0]["repo"], repo)
+
+    def test_component_search_and_confidence(self):
+        for query, repo in [("SpectrumPeaks Packets", "spectrum-peaks"),
+                            ("python recover", "subset-lists"),
+                            ("Go bucketbracket", "bucketbracket"),
+                            ("pairwise clearance", "dotrow")]:
+            with self.subTest(query=query):
+                self.assertEqual(find.search(self.rows, query)[0]["repo"], repo)
+        for query in ("wedding photo rings", "wedding ring size", "audio clipping", "silicon",
+                      "keyboard navigation and color contrast", "footbridge load certification"):
+            with self.subTest(query=query):
+                self.assertEqual(find.search(self.rows, query), [])
+
+    def test_application_links(self):
+        table = find.question_index(self.rows)
+        for row in self.rows:
+            for item in row["evidence"]:
+                if item["path"].startswith("APPLICATIONS.md#"):
+                    self.assertIn(item["url"], table)
+        self.assertNotIn("[APPLICATIONS.md]", table)
+        for query, example in [("double rounding", "q31-rounding"),
+                               ("finite graph counter", "finite-ring-counter"),
+                               ("model scan", "screen-int8-layers")]:
+            with self.subTest(query=query):
+                self.assertIn(example, [r["id"] for r in find.search(self.rows, query)])
+
+    def test_distinct_questions_may_share_a_repo(self):
+        rows = find.read("entries.json")
+        releases = find.read("releases.json")
+        first = rows[0]
+        second = {**first, "id": "second-question", "question": "A separate catalogue question?"}
+        find.validate([*rows, second], releases)
+        self.assertEqual(find.search([*rows, second], second["question"])[0]["id"],
+                         "second-question")
 
     def test_reject_bad_data(self):
         rows = find.read("entries.json")
@@ -87,6 +125,25 @@ class Catalogue(unittest.TestCase):
             self.assertIn("noisy-counter-rows", cli("noisy subset sums").splitlines()[2])
             self.assertIn("157", cli("--id", "noisy-counter-rows"))
 
+    def test_heading_anchors_skip_examples(self):
+        for text in ("```md\n## Example\n```", "~~~~\n## Example\n~~~~",
+                     "<!--\n## Example\n-->", "    ## Example",
+                     "- ```md\n  ## Example\n  ```", "1. ~~~\n   ## Example\n   ~~~"):
+            with self.subTest(text=text):
+                self.assertRaises(ValueError, verify.check_anchor, "README.md",
+                                  "example", text.encode())
+                verify.check_anchor("README.md", "example", (text + "\n## Example").encode())
+
+    def test_search_by_units_keywords_and_decisions(self):
+        queries = {
+            "2.85 Å": "false-periodic-rings", "first_winding": "false-periodic-rings",
+            "run count bytes": "mask-audit-storage", "RLE storage": "mask-audit-storage",
+            "alternating stripes": "mask-audit-storage",
+        }
+        for query, result in queries.items():
+            with self.subTest(query=query):
+                self.assertEqual(find.search(self.rows, query)[0]["id"], result)
+
     def test_archive(self):
         revision = "1" * 40
         row = {"repo": "demo", "commit": revision, "notice": "NOTICE",
@@ -101,6 +158,8 @@ class Catalogue(unittest.TestCase):
                     archive.addfile(item, io.BytesIO(content))
             row["archive_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
             self.assertEqual(verify.check_archive([row], "demo", path), 5)
+            other = {**row, "evidence": [{"path": "README.md#missing"}]}
+            self.assertRaises(ValueError, verify.check_archive, [row, other], "demo", path)
             for change in ({"commit": "2" * 40}, {"archive_sha256": "0" * 64},
                            {"evidence": [{"path": "absent"}]},
                            {"evidence": [{"path": "README.md#wrong"}]}):

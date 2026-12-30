@@ -94,11 +94,14 @@ def load():
 
 
 def words(text):
+    # Keep decimal measurements intact and distinguish angstroms from the article "a".
+    text = text.replace("Å", " angstrom ").replace("å", " angstrom ")
     split = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)
     split = re.sub(r"(?<=[A-Z])(?=[A-Z][a-z])", " ", split)
     normalized = unicodedata.normalize("NFKD", (text + " " + split).casefold())
     normalized = "".join(c for c in normalized if not unicodedata.combining(c))
-    for word in set(re.findall("[a-z0-9]+", normalized)) - STOP:
+    normalized = normalized.replace("c++", "cpp")
+    for word in set(re.findall(r"[0-9]+\.[0-9]+|[a-z0-9]+", normalized)) - STOP:
         if len(word) > 4 and word.endswith("ies"):
             word = word[:-3] + "y"
         elif word.endswith(("sses", "ches", "xes", "shes")):
@@ -112,12 +115,40 @@ def search(rows, query):
     need = set(words(query))
     hits = []
     for row in rows:
-        focus = set(words(" ".join([row["id"], row["repo"], row["question"], *row["keywords"]])))
-        main = need & (focus | set(words(row["claim"] + " " + row["assumptions"])))
-        hit = main | (need & set(words(row["limits"] + " " + row["disqualifier"])))
+        evidence_text = " ".join(
+            item["path"] + " " + item["detail"] for item in row["evidence"]
+        )
+        problem_text = " ".join((
+            row["question"], row["claim"], row["assumptions"], row["disqualifier"],
+            row["limits"], row["next_question"], *row["keywords"],
+        ))
+        component_text = " ".join((
+            row["id"], row["repo"], evidence_text, row["command"], row["expected"],
+        ))
+        problem = need & set(words(problem_text))
+        component = need & set(words(component_text))
+        hit = problem | component
         exact = query.strip().casefold() in (row["id"], row["repo"], row["question"].casefold())
-        if exact or hit:
-            score = (exact, len(main), len(main & focus), len(hit))
+        # A single shared word is usually incidental (for example, "rings" in
+        # an unrelated query). Exact catalogue identifiers and questions remain
+        # directly addressable. Short free-text searches need all their terms.
+        confident = (
+            bool(need)
+            and len(hit) >= max(2, min(3, len(need)))
+            and len(hit) / len(need) >= 0.6
+            and max(len(problem), len(component)) >= 2
+        )
+        if exact or confident:
+            # A term in a command or file name is stronger evidence of a
+            # component lookup than the same word in a result description.
+            names = " ".join([row["command"], row["repo"], row["id"],
+                              *(item["path"].split("#", 1)[0] for item in row["evidence"])])
+            names = re.sub(r"\bpython3\b", "python3 python", names, flags=re.I)
+            named = need & set(words(names))
+            keyword = any(need == set(words(term)) for term in row["keywords"])
+            title = len(need & set(words(row["question"])))
+            score = (exact, len(hit), keyword, title, max(len(problem), len(component)),
+                     len(named), len(problem))
             hits.append((score, dict(row, matched=sorted(hit))))
     return [row for _, row in sorted(hits, key=lambda pair: pair[0], reverse=True)]
 
@@ -151,7 +182,12 @@ def question_index(rows):
     for row in rows:
         question = row["question"].replace("|", r"\|")
         source = f'[{row["repo"]}]({row["source"]})'
-        first = row["evidence"][0]
+        application = next((item for item in row["evidence"]
+                            if item["path"].startswith("APPLICATIONS.md#")), None)
+        if application:
+            question = f'[{question}]({application["url"]})'
+        first = next((item for item in row["evidence"] if item != application),
+                     row["evidence"][0])
         name = first["path"].split("#")[0].split("/")[-1]
         lines.append(f'| {question} | {source} | [{name}]({first["url"]}) |')
     return "\n".join(lines)
